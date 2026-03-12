@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Bernardapp — Demo Interactivo</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════════════════════ */
+:root {
+  --amber:  #F59E0B; --amber-dark:#D97706; --amber-light:#FEF3C7;
+  --stone-50:#FAFAF9; --stone-100:#F5F5F4; --stone-200:#E7E5E4;
+  --stone-300:#D6D3D1; --stone-400:#A8A29E; --stone-500:#78716C;
+  --stone-600:#57534E; --stone-700:#44403C; --stone-800:#292524;
+  --stone-900:#1C1917;
+  --red:#EF4444; --green:#22C55E; --blue:#3B82F6; --purple:#8B5CF6;
+  --orange:#F97316; --teal:#14B8A6;
+  --border: var(--stone-200);
+  --sidebar-w: 236px;
+  --topbar-h: 54px;
+  --radius: 2px;
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --font-condensed: 'Arial Narrow', 'Barlow Condensed', impact, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--stone-100);color:var(--stone-800);font-size:13px;height:100vh;overflow:hidden}
+button{cursor:pointer;font-family:inherit;font-size:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit}
+a{text-decoration:none;color:inherit}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════════════ */
+#app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{
+  width:var(--sidebar-w);background:var(--stone-900);
+  display:flex;flex-direction:column;flex-shrink:0;
+  transition:width .18s ease;overflow:hidden;z-index:20;
+  border-right:1px solid rgba(255,255,255,.04);
+}
+#sidebar.collapsed{width:52px}
+#sidebar.collapsed .nav-label,.sidebar-org,.nav-group-label,.logo-name,#sidebar.collapsed .nav-text{display:none}
+#sidebar.collapsed .nav-item{justify-content:center;padding:9px 0}
+
+.sidebar-logo{height:var(--topbar-h);display:flex;align-items:center;gap:10px;padding:0 13px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.logo-hex{width:28px;height:28px;background:var(--amber);display:flex;align-items:center;justify-content:center;clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);flex-shrink:0}
+.logo-b{font-weight:900;font-size:15px;color:var(--stone-900);font-family:var(--font-condensed)}
+.logo-name{font-family:var(--font-condensed);font-weight:900;font-size:17px;color:#fff;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.logo-name span{color:var(--amber)}
+.sidebar-org{padding:7px 13px;font-size:10px;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0}
+.nav-group-label{padding:14px 14px 4px;font-family:var(--font-condensed);font-weight:700;font-size:9px;color:rgba(255,255,255,.2);text-transform:uppercase;letter-spacing:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 14px;width:100%;background:none;border:none;border-left:2px solid transparent;color:rgba(255,255,255,.42);font-family:var(--font-condensed);font-size:12.5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;transition:all .12s}
+.nav-item:hover{color:rgba(255,255,255,.75);background:rgba(255,255,255,.04)}
+.nav-item.active{color:var(--amber);background:rgba(245,158,11,.09);border-left-color:var(--amber);font-weight:700}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
+.sidebar-footer{border-top:1px solid rgba(255,255,255,.06);padding:10px 12px;flex-shrink:0}
+.user-row{display:flex;align-items:center;gap:9px}
+.user-avatar{width:28px;height:28px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-condensed);font-weight:900;font-size:13px;color:var(--stone-900);flex-shrink:0}
+.user-name{font-family:var(--font-condensed);font-weight:700;font-size:11px;color:#fff;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:9.5px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1px}
+
+/* MAIN */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{height:var(--topbar-h);background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:12px;flex-shrink:0;z-index:10}
+#topbar-title{font-family:var(--font-condensed);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.5px;color:var(--stone-900);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topbar-plan{font-family:var(--font-condensed);font-weight:700;font-size:10px;color:var(--stone-400);text-transform:uppercase;letter-spacing:1px;border:1px solid var(--border);padding:2px 8px}
+.topbar-btn{background:none;border:1px solid var(--border);color:var(--stone-500);width:34px;height:34px;display:flex;align-items:center;justify-content:center;position:relative}
+.topbar-btn:hover{background:var(--stone-50);color:var(--stone-700)}
+.notif-dot{position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%}
+.topbar-avatar{width:30px;height:30px;background:var(--stone-900);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-condensed);font-weight:900;font-size:12px;color:var(--amber)}
+#content{flex:1;overflow-y:auto;padding:20px;background:var(--stone-100)}
+
+/* MOBILE */
+#backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:18;backdrop-filter:blur(1px)}
+#hamburger{display:none;background:none;border:none;color:var(--stone-400);padding:6px;align-items:center;justify-content:center}
+
+/* ═══════════════════════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════════════════════ */
+.page{display:none}
+.page.active{display:block}
+
+/* ═══════════════════════════════════════════════════════════
+   COMPONENTS
+═══════════════════════════════════════════════════════════ */
+/* KPI cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi-card{background:#fff;border:1px solid var(--border);padding:16px 18px}
+.kpi-label{font-family:var(--font-condensed);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--stone-400);margin-bottom:6px}
+.kpi-value{font-family:var(--font-condensed);font-weight:900;font-size:28px;color:var(--stone-900);line-height:1}
+.kpi-sub{font-size:11px;color:var(--stone-400);margin-top:4px}
+.kpi-bar{height:3px;background:var(--stone-200);margin-top:10px;overflow:hidden}
+.kpi-bar-fill{height:100%;background:var(--amber);transition:width .4s}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar-right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:6px;border:1px solid var(--border);padding:6px 10px;background:#fff;min-width:200px}
+.search-box input{border:none;outline:none;background:none;flex:1;font-size:12px;color:var(--stone-700)}
+.search-box input::placeholder{color:var(--stone-300)}
+.select-filter{border:1px solid var(--border);background:#fff;padding:6px 10px;font-size:12px;color:var(--stone-600);outline:none;min-width:130px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;font-family:var(--font-condensed);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-primary{background:var(--amber);color:var(--stone-900)}
+.btn-primary:hover{background:var(--amber-dark)}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--stone-600)}
+.btn-ghost:hover{background:var(--stone-50)}
+.btn-danger{background:none;border:1px solid var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-icon{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:none;border:1px solid var(--border);color:var(--stone-500)}
+.btn-icon:hover{background:var(--stone-50);color:var(--stone-800)}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);background:#fff}
+.tbl{width:100%;border-collapse:collapse;min-width:600px}
+.tbl th{padding:9px 12px;text-align:left;font-family:var(--font-condensed);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--stone-500);background:var(--stone-50);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--stone-100);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--stone-50)}
+.tbl-actions{display:flex;gap:4px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;font-family:var(--font-condensed);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.badge-green{background:#DCFCE7;color:#166534}
+.badge-red{background:#FEE2E2;color:#991B1B}
+.badge-amber{background:var(--amber-light);color:#92400E}
+.badge-blue{background:#DBEAFE;color:#1E40AF}
+.badge-gray{background:var(--stone-100);color:var(--stone-600)}
+.badge-purple{background:#EDE9FE;color:#5B21B6}
+.badge-orange{background:#FEF3C7;color:#92400E}
+
+/* Cards */
+.card{background:#fff;border:1px solid var(--border);padding:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--stone-100)}
+.card-title{font-family:var(--font-condensed);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--stone-800)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* Section headers */
+.section-title{font-family:var(--font-condensed);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--stone-500);padding:14px 0 8px;border-bottom:1px solid var(--border);margin-bottom:12px}
+
+/* Empty state */
+.empty-state{text-align:center;padding:40px;color:var(--stone-400)}
+.empty-state-icon{font-size:32px;margin-bottom:10px;opacity:.4}
+.empty-state p{font-size:12px}
+
+/* Status dot */
+.sdot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:4px;padding:12px 0;justify-content:flex-end}
+.page-btn{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:#fff;color:var(--stone-600);font-size:12px}
+.page-btn:hover{background:var(--stone-50)}
+.page-btn.active{background:var(--amber);color:var(--stone-900);border-color:var(--amber);font-weight:700}
+.page-info{font-size:11px;color:var(--stone-400);margin-right:6px}
+
+/* ═══════════════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;overflow-y:auto;padding:24px 16px;align-items:flex-start;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;width:100%;max-width:560px;position:relative;flex-shrink:0}
+.modal-lg{max-width:760px}
+.modal-xl{max-width:960px}
+.modal-header{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);background:var(--stone-900)}
+.modal-header-icon{width:36px;height:36px;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-title{font-family:var(--font-condensed);font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;color:#fff;flex:1}
+.modal-subtitle{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;font-family:var(--font-condensed)}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.35);padding:6px;display:flex;transition:color .12s}
+.modal-close:hover{color:#fff}
+.modal-body{padding:20px 18px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--border)}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-family:var(--font-condensed);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--stone-500);margin-bottom:5px}
+.form-label span.req{color:var(--red)}
+.form-input{width:100%;border:1px solid var(--border);padding:8px 10px;font-size:13px;outline:none;color:var(--stone-800);background:#fff;transition:border-color .12s}
+.form-input:focus{border-color:var(--amber)}
+.form-input[readonly]{background:var(--stone-50);color:var(--stone-400)}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+select.form-input{cursor:pointer}
+textarea.form-input{resize:vertical;min-height:70px}
+
+/* Modal tabs */
+.modal-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px;gap:0}
+.modal-tab{padding:9px 16px;background:none;border:none;border-bottom:2px solid transparent;font-family:var(--font-condensed);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--stone-400);cursor:pointer;transition:all .12s;white-space:nowrap}
+.modal-tab:hover{color:var(--stone-700)}
+.modal-tab.active{color:var(--amber);border-bottom-color:var(--amber)}
+.modal-tab-content{display:none}
+.modal-tab-content.active{display:block}
+
+/* Detail row */
+.detail-row{display:flex;padding:8px 0;border-bottom:1px solid var(--stone-100)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-family:var(--font-condensed);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--stone-400);width:140px;flex-shrink:0;padding-top:1px}
+.detail-val{font-size:13px;color:var(--stone-700);flex:1}
+
+/* Alert toast */
+#toast-area{position:fixed;top:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#fff;border:1px solid var(--border);padding:10px 14px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:8px;font-size:12px;pointer-events:auto;animation:toast-in .2s ease;min-width:240px}
+.toast-success{border-left:3px solid var(--green)}
+.toast-error{border-left:3px solid var(--red)}
+.toast-info{border-left:3px solid var(--blue)}
+@keyframes toast-in{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+
+/* Charts */
+.chart-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px}
+.chart-bar{flex:1;min-width:24px;background:var(--amber);position:relative;transition:height .4s}
+.chart-bar:hover{background:var(--amber-dark)}
+.chart-bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--stone-400);white-space:nowrap;font-family:var(--font-condensed)}
+.chart-bar-val{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--stone-600);white-space:nowrap;font-family:var(--font-condensed);font-weight:700}
+.chart-area{height:60px;background:linear-gradient(to bottom,rgba(245,158,11,.15),transparent);border-bottom:2px solid var(--amber)}
+
+/* Progressbar */
+.pbar{height:6px;background:var(--stone-200);overflow:hidden}
+.pbar-fill{height:100%;transition:width .4s}
+
+/* Map placeholder */
+.map-box{background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 30%,#a5d6a7 60%,#81c784 100%);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:320px}
+.map-pin{position:absolute;cursor:pointer;transform:translate(-50%,-100%)}
+.map-pin svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.map-pin:hover .map-tooltip{display:block}
+.map-tooltip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--border);padding:6px 10px;font-size:11px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.1);z-index:5}
+
+/* Responsive */
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .form-grid-3{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  :root{--sidebar-w:240px}
+  #sidebar{position:fixed;top:0;left:0;height:100vh;transform:translateX(-100%);transition:transform .22s;z-index:19;box-shadow:4px 0 24px rgba(0,0,0,.3)}
+  #sidebar.mobile-open{transform:none}
+  #hamburger{display:flex}
+  #backdrop.show{display:block}
+  #content{padding:12px}
+  .topbar-plan{display:none}
+  .grid-3{grid-template-columns:1fr}
+  .form-grid-2{grid-template-columns:1fr}
+  .form-grid-3{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:8px}
+}
+@media(max-width:480px){
+  .kpi-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .tbl th,.tbl td{padding:8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ───── SIDEBAR ───── -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-hex"><span class="logo-b">B</span></div>
+    <span class="logo-name">Bernard<span>app</span></span>
+  </div>
+  <div class="sidebar-org">Constructora Vías Norte S.A.S.</div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Principal</div>
+    <button class="nav-item active" onclick="nav('dashboard',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span class="nav-text">Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="nav('equipos',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="14" width="22" height="5" rx="1"/><path d="M4 19v2M20 19v2M1 14l2-5h18l2 5M8 14l1-5M16 14l-1-5"/></svg>
+      <span class="nav-text">Equipos</span>
+    </button>
+    <div class="nav-group-label">Operaciones</div>
+    <button class="nav-item" onclick="nav('ordenes',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      <span class="nav-text">Órdenes de Trabajo</span>
+      <span class="nav-badge" id="nb-ot">3</span>
+    </button>
+    <button class="nav-item" onclick="nav('mantenimiento',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      <span class="nav-text">Mantenimiento PM</span>
+    </button>
+    <button class="nav-item" onclick="nav('proyectos',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span class="nav-text">Proyectos</span>
+    </button>
+    <div class="nav-group-label">Gestión</div>
+    <button class="nav-item" onclick="nav('repuestos',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <span class="nav-text">Repuestos</span>
+    </button>
+    <button class="nav-item" onclick="nav('finanzas',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="nav-text">Finanzas</span>
+    </button>
+    <button class="nav-item" onclick="nav('documentos',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span class="nav-text">Documentos</span>
+    </button>
+    <div class="nav-group-label">Inteligencia</div>
+    <button class="nav-item" onclick="nav('telemetria',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 7.76a6 6 0 0 0 0 8.49M5.64 5.64a9 9 0 0 0 0 12.73M18.36 5.64a9 9 0 0 1 0 12.73"/></svg>
+      <span class="nav-text">Telemetría GPS</span>
+    </button>
+    <button class="nav-item" onclick="nav('analytics',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="nav-text">Analytics BI</span>
+    </button>
+    <button class="nav-item" onclick="nav('reportes',this)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+      <span class="nav-text">Reportes</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar">C</div>
+      <div style="flex:1;min-width:0">
+        <div class="user-name">Carlos Ramírez</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ───── MAIN ───── -->
+<div id="main">
+  <!-- Topbar -->
+  <header id="topbar">
+    <button id="hamburger" onclick="toggleSidebar()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <button onclick="toggleSidebar()" style="background:none;border:none;color:var(--stone-400);display:flex;padding:6px" class="hide-mobile" id="collapse-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div id="topbar-title">Dashboard</div>
+    <div class="topbar-right">
+      <span class="topbar-plan">Pro</span>
+      <button class="topbar-btn" onclick="toggleNotif()" title="Alertas">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <div class="topbar-avatar">C</div>
+    </div>
+  </header>
+
+  <!-- Notification dropdown -->
+  <div id="notif-panel" style="display:none;position:absolute;top:60px;right:16px;width:min(360px,calc(100vw - 32px));background:#fff;border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50">
+    <div style="padding:11px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-family:var(--font-condensed);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:1px">Alertas · 3 sin leer</span>
+      <button onclick="toggleNotif()" style="background:none;border:none;color:var(--stone-400)"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <!-- Content -->
+  <main id="content">
+
+<!-- ════════════════════════════════════
+     PAGE: DASHBOARD
+════════════════════════════════════ -->
+<section id="page-dashboard" class="page active">
+  <div class="kpi-grid" id="dash-kpis"></div>
+  <div class="grid-2" style="gap:16px">
+    <div>
+      <div class="section-title">Órdenes de Trabajo Activas</div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Orden</th><th>Equipo</th><th>Prioridad</th><th>Estado</th><th>Asignado</th></tr></thead>
+          <tbody id="dash-ot-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Alertas Recientes</div>
+      <div id="dash-alerts"></div>
+      <div class="section-title" style="margin-top:16px">Disponibilidad por Equipo</div>
+      <div id="dash-chart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: EQUIPOS
+════════════════════════════════════ -->
+<section id="page-equipos" class="page">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar equipo..." id="equip-search" oninput="renderEquipos()">
+    </div>
+    <select class="select-filter" id="equip-filter-tipo" onchange="renderEquipos()">
+      <option value="">Todos los tipos</option>
+      <option>Excavadora</option><option>Retroexcavadora</option><option>Motoniveladora</option>
+      <option>Compactador</option><option>Camión Volqueta</option><option>Grúa</option>
+      <option>Bulldozer</option><option>Cargador Frontal</option>
+    </select>
+    <select class="select-filter" id="equip-filter-estado" onchange="renderEquipos()">
+      <option value="">Todos los estados</option>
+      <option>Operativo</option><option>En mantenimiento</option><option>Fuera de servicio</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" onclick="openEquipModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Equipo
+      </button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th></th><th>Código</th><th>Nombre / Modelo</th><th>Tipo</th><th>Proyecto</th><th>Horómetro</th><th>Estado</th><th>Próx. PM</th><th>Acciones</th></tr></thead>
+      <tbody id="equip-tbody"></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="equip-pagination"></div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: ÓRDENES DE TRABAJO
+════════════════════════════════════ -->
+<section id="page-ordenes" class="page">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar OT, equipo..." id="ot-search" oninput="renderOrdenes()">
+    </div>
+    <select class="select-filter" id="ot-filter-tipo" onchange="renderOrdenes()">
+      <option value="">Todos los tipos</option>
+      <option>Correctivo</option><option>Preventivo</option><option>Predictivo</option><option>Emergencia</option>
+    </select>
+    <select class="select-filter" id="ot-filter-estado" onchange="renderOrdenes()">
+      <option value="">Todos los estados</option>
+      <option>Abierta</option><option>En progreso</option><option>Cerrada</option><option>Cancelada</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" onclick="openOTModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nueva OT
+      </button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>N° OT</th><th>Equipo</th><th>Tipo</th><th>Prioridad</th><th>Descripción</th><th>Técnico</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+      <tbody id="ot-tbody"></tbody>
+    </table>
+  </div>
+  <div class="pagination" id="ot-pagination"></div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: MANTENIMIENTO PM
+════════════════════════════════════ -->
+<section id="page-mantenimiento" class="page">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar plan, equipo..." id="pm-search" oninput="renderMantenimiento()">
+    </div>
+    <select class="select-filter" id="pm-filter" onchange="renderMantenimiento()">
+      <option value="">Todos los estados</option>
+      <option>Al día</option><option>Próximo</option><option>Vencido</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" onclick="openPMModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Plan PM
+      </button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Plan</th><th>Equipo</th><th>Tipo</th><th>Intervalo</th><th>Último PM</th><th>Próximo PM</th><th>Progreso</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="pm-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: PROYECTOS
+════════════════════════════════════ -->
+<section id="page-proyectos" class="page">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar proyecto..." id="proy-search" oninput="renderProyectos()">
+    </div>
+    <select class="select-filter" id="proy-filter" onchange="renderProyectos()">
+      <option value="">Todos los estados</option>
+      <option>Activo</option><option>Planificado</option><option>Completado</option><option>Pausado</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" onclick="openProyModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Proyecto
+      </button>
+    </div>
+  </div>
+  <div class="grid-3" id="proy-cards" style="gap:14px"></div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: REPUESTOS
+════════════════════════════════════ -->
+<section id="page-repuestos" class="page">
+  <div class="kpi-grid" id="rep-kpis" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar repuesto, código..." id="rep-search" oninput="renderRepuestos()">
+    </div>
+    <select class="select-filter" id="rep-filter" onchange="renderRepuestos()">
+      <option value="">Todas las categorías</option>
+      <option>Filtros</option><option>Lubricantes</option><option>Frenos</option>
+      <option>Motor</option><option>Hidráulico</option><option>Eléctrico</option><option>Neumáticos</option>
+    </select>
+    <select class="select-filter" id="rep-filter-stock" onchange="renderRepuestos()">
+      <option value="">Todo el stock</option>
+      <option>Stock bajo</option><option>Sin stock</option><option>Stock normal</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn btn-ghost btn-sm" onclick="openRepAjuste()">Ajustar Stock</button>
+      <button class="btn btn-primary" onclick="openRepModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo Repuesto
+      </button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Mín.</th><th>Precio Unit.</th><th>Valor Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="rep-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: FINANZAS
+════════════════════════════════════ -->
+<section id="page-finanzas" class="page">
+  <div class="kpi-grid" id="fin-kpis"></div>
+  <div class="grid-2" style="gap:16px">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Costos por Mes (últimos 6 meses)</span>
+      </div>
+      <div style="padding-bottom:24px" id="fin-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Costos por Categoría</span>
+      </div>
+      <div id="fin-donut"></div>
+    </div>
+  </div>
+  <div style="margin-top:16px">
+    <div class="toolbar">
+      <div class="section-title" style="margin:0;border:none;padding:0">Historial de Costos</div>
+      <div class="toolbar-right">
+        <select class="select-filter" id="fin-filter-tipo">
+          <option value="">Todos los tipos</option>
+          <option>Mano de obra</option><option>Repuesto</option><option>Combustible</option><option>Externo</option>
+        </select>
+        <button class="btn btn-primary" onclick="openCostoModal()">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Registrar Costo
+        </button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Fecha</th><th>OT / Referencia</th><th>Equipo</th><th>Tipo</th><th>Descripción</th><th>Monto</th></tr></thead>
+        <tbody id="fin-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: DOCUMENTOS
+════════════════════════════════════ -->
+<section id="page-documentos" class="page">
+  <div class="toolbar">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Buscar documento..." id="doc-search" oninput="renderDocumentos()">
+    </div>
+    <select class="select-filter" id="doc-filter-tipo" onchange="renderDocumentos()">
+      <option value="">Todos los tipos</option>
+      <option>SOAT</option><option>Revisión Técnico-Mecánica</option><option>Seguro</option>
+      <option>Manual</option><option>Certificación</option><option>Contrato</option><option>Garantía</option>
+    </select>
+    <select class="select-filter" id="doc-filter-est" onchange="renderDocumentos()">
+      <option value="">Todos los estados</option>
+      <option>Vigente</option><option>Por vencer</option><option>Vencido</option>
+    </select>
+    <div class="toolbar-right">
+      <button class="btn btn-primary" onclick="openDocModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Subir Documento
+      </button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Nombre</th><th>Tipo</th><th>Equipo</th><th>Emisión</th><th>Vencimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody id="doc-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: TELEMETRÍA
+════════════════════════════════════ -->
+<section id="page-telemetria" class="page">
+  <div class="kpi-grid" id="tele-kpis" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="grid-2" style="gap:16px">
+    <div>
+      <div class="section-title">Mapa de Flota</div>
+      <div class="map-box" id="tele-map" style="height:360px">
+        <div id="tele-map-pins"></div>
+        <div style="position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,.9);padding:6px 10px;font-size:10px;font-family:var(--font-condensed);font-weight:700;letter-spacing:.5px;color:var(--stone-500)">MAPA SIMULADO</div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Estado de Equipos en Tiempo Real</div>
+      <div id="tele-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: ANALYTICS BI
+════════════════════════════════════ -->
+<section id="page-analytics" class="page">
+  <div class="kpi-grid" id="an-kpis"></div>
+  <div class="grid-2" style="gap:16px;margin-bottom:16px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Disponibilidad por Equipo (%)</span></div>
+      <div id="an-chart-disp" style="padding-bottom:24px"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Costo de Mantenimiento / Mes</span></div>
+      <div id="an-chart-costo" style="padding-bottom:24px"></div>
+    </div>
+  </div>
+  <div class="grid-2" style="gap:16px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">OTs por Tipo</span></div>
+      <div id="an-chart-tipos"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Ranking de Equipos · Mayor Costo</span></div>
+      <div id="an-ranking"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PAGE: REPORTES
+════════════════════════════════════ -->
+<section id="page-reportes" class="page">
+  <div class="section-title">Seleccionar Tipo de Reporte</div>
+  <div id="rep-types" class="grid-3" style="gap:14px;margin-bottom:20px"></div>
+  <div id="rep-config" style="display:none">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title" id="rep-config-title">Configurar Reporte</span>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('rep-config').style.display='none'">Cerrar</button>
+      </div>
+      <div class="modal-body" style="padding:0 0 16px">
+        <div class="form-grid-2" style="margin-bottom:14px">
+          <div class="form-group"><label class="form-label">Fecha Inicio</label><input type="date" class="form-input" id="rep-fecha-ini"></div>
+          <div class="form-group"><label class="form-label">Fecha Fin</label><input type="date" class="form-input" id="rep-fecha-fin"></div>
+        </div>
+        <div class="form-grid-2" style="margin-bottom:14px">
+          <div class="form-group"><label class="form-label">Equipo (opcional)</label>
+            <select class="form-input" id="rep-equip"><option value="">Todos los equipos</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Formato</label>
+            <select class="form-input" id="rep-formato"><option>Vista previa en pantalla</option><option>Descargar PDF</option></select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="generarReporte()">Generar Reporte</button>
+      </div>
+    </div>
+    <div id="rep-preview" style="display:none;margin-top:14px">
+      <div class="card">
+        <div class="card-header"><span class="card-title" id="rep-preview-title">Vista Previa</span>
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('rep-preview').style.display='none'">Cerrar</button>
+        </div>
+        <div id="rep-preview-body" style="padding:16px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+<div id="backdrop" onclick="closeSidebar()"></div>
+<div id="toast-area"></div>
+
+<!-- ════════════════════════════════════
+     MODALS
+════════════════════════════════════ -->
+
+<!-- EQUIPO: Create/Edit -->
+<div class="overlay" id="m-equip">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><rect x="1" y="14" width="22" height="5" rx="1"/><path d="M4 19v2M20 19v2M1 14l2-5h18l2 5"/></svg></div>
+      <div><div class="modal-title" id="m-equip-title">Nuevo Equipo</div></div>
+      <button class="modal-close" onclick="closeModal('m-equip')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-equip-id">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Código <span class="req">*</span></label><input class="form-input" id="f-equip-cod" placeholder="EQ-001"></div>
+        <div class="form-group"><label class="form-label">Nombre <span class="req">*</span></label><input class="form-input" id="f-equip-nom" placeholder="Excavadora CAT"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Tipo <span class="req">*</span></label>
+          <select class="form-input" id="f-equip-tipo">
+            <option value="">Seleccionar...</option>
+            <option>Excavadora</option><option>Retroexcavadora</option><option>Motoniveladora</option>
+            <option>Compactador</option><option>Camión Volqueta</option><option>Grúa</option>
+            <option>Bulldozer</option><option>Cargador Frontal</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Estado</label>
+          <select class="form-input" id="f-equip-estado">
+            <option>Operativo</option><option>En mantenimiento</option><option>Fuera de servicio</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-group"><label class="form-label">Marca</label><input class="form-input" id="f-equip-marca" placeholder="Caterpillar"></div>
+        <div class="form-group"><label class="form-label">Modelo</label><input class="form-input" id="f-equip-modelo" placeholder="320D"></div>
+        <div class="form-group"><label class="form-label">Año</label><input class="form-input" id="f-equip-anio" type="number" placeholder="2020"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Número de serie</label><input class="form-input" id="f-equip-serie" placeholder="CAT0320DXYZ"></div>
+        <div class="form-group"><label class="form-label">Proyecto asignado</label>
+          <select class="form-input" id="f-equip-proy"></select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Horómetro actual (h)</label><input class="form-input" id="f-equip-hor" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Próximo PM (h)</label><input class="form-input" id="f-equip-pm" type="number" placeholder="500"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Observaciones</label><textarea class="form-input" id="f-equip-obs" rows="2" placeholder="Notas adicionales..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-equip')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEquipo()">Guardar Equipo</button>
+    </div>
+  </div>
+</div>
+
+<!-- EQUIPO: Detail -->
+<div class="overlay" id="m-equip-detail">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><rect x="1" y="14" width="22" height="5" rx="1"/><path d="M4 19v2M20 19v2M1 14l2-5h18l2 5"/></svg></div>
+      <div><div class="modal-title" id="detail-equip-name">Equipo</div><div class="modal-subtitle" id="detail-equip-sub"></div></div>
+      <div id="detail-equip-badge"></div>
+      <button class="modal-close" onclick="closeModal('m-equip-detail')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchTab('detail',0,this)">Ficha Técnica</button>
+        <button class="modal-tab" onclick="switchTab('detail',1,this)">Planes PM</button>
+        <button class="modal-tab" onclick="switchTab('detail',2,this)">Historial OT</button>
+        <button class="modal-tab" onclick="switchTab('detail',3,this)">Documentos</button>
+      </div>
+      <div class="modal-tab-content active" id="detail-tab-0"><div id="detail-ficha"></div></div>
+      <div class="modal-tab-content" id="detail-tab-1"><div id="detail-pm"></div></div>
+      <div class="modal-tab-content" id="detail-tab-2"><div id="detail-ot"></div></div>
+      <div class="modal-tab-content" id="detail-tab-3"><div id="detail-docs"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- OT: Create/Edit -->
+<div class="overlay" id="m-ot">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div>
+      <div><div class="modal-title" id="m-ot-title">Nueva Orden de Trabajo</div></div>
+      <button class="modal-close" onclick="closeModal('m-ot')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-ot-id">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Equipo <span class="req">*</span></label>
+          <select class="form-input" id="f-ot-equip"><option value="">Seleccionar...</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Tipo <span class="req">*</span></label>
+          <select class="form-input" id="f-ot-tipo">
+            <option value="">Seleccionar...</option>
+            <option>Correctivo</option><option>Preventivo</option><option>Predictivo</option><option>Emergencia</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Prioridad</label>
+          <select class="form-input" id="f-ot-prioridad">
+            <option>Normal</option><option>Alta</option><option>Crítica</option><option>Baja</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Estado</label>
+          <select class="form-input" id="f-ot-estado">
+            <option>Abierta</option><option>En progreso</option><option>Cerrada</option><option>Cancelada</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción <span class="req">*</span></label>
+        <textarea class="form-input" id="f-ot-desc" rows="3" placeholder="Describa el trabajo a realizar..."></textarea>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Técnico asignado</label><input class="form-input" id="f-ot-tec" placeholder="Nombre del técnico"></div>
+        <div class="form-group"><label class="form-label">Fecha programada</label><input class="form-input" id="f-ot-fecha" type="date"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Costo estimado (COP)</label><input class="form-input" id="f-ot-costo" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Horas estimadas</label><input class="form-input" id="f-ot-horas" type="number" placeholder="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-ot')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveOT()">Guardar OT</button>
+    </div>
+  </div>
+</div>
+
+<!-- PM: Create -->
+<div class="overlay" id="m-pm">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+      <div><div class="modal-title" id="m-pm-title">Nuevo Plan PM</div></div>
+      <button class="modal-close" onclick="closeModal('m-pm')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-pm-id">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Nombre del Plan <span class="req">*</span></label><input class="form-input" id="f-pm-nom" placeholder="PM 250h Motor"></div>
+        <div class="form-group"><label class="form-label">Equipo <span class="req">*</span></label>
+          <select class="form-input" id="f-pm-equip"><option value="">Seleccionar...</option></select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-input" id="f-pm-tipo">
+            <option>Horómetro</option><option>Calendario</option><option>Mixto</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Intervalo (h o días)</label><input class="form-input" id="f-pm-intervalo" type="number" placeholder="250"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Último PM realizado</label><input class="form-input" id="f-pm-ultimo" type="date"></div>
+        <div class="form-group"><label class="form-label">Próximo PM</label><input class="form-input" id="f-pm-proximo" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Tareas del Plan</label>
+        <textarea class="form-input" id="f-pm-tareas" rows="4" placeholder="1. Cambio de aceite de motor&#10;2. Cambio de filtros&#10;3. Revisión de mangueras"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-pm')">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePM()">Guardar Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROYECTO: Create/Edit -->
+<div class="overlay" id="m-proy">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+      <div><div class="modal-title" id="m-proy-title">Nuevo Proyecto</div></div>
+      <button class="modal-close" onclick="closeModal('m-proy')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-proy-id">
+      <div class="form-group"><label class="form-label">Nombre del Proyecto <span class="req">*</span></label><input class="form-input" id="f-proy-nom" placeholder="Vía Campoalegre-La Plata"></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Cliente</label><input class="form-input" id="f-proy-cliente" placeholder="INVIAS"></div>
+        <div class="form-group"><label class="form-label">Ubicación</label><input class="form-input" id="f-proy-loc" placeholder="Huila, Colombia"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Fecha inicio</label><input class="form-input" id="f-proy-ini" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha fin estimada</label><input class="form-input" id="f-proy-fin" type="date"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Presupuesto (COP)</label><input class="form-input" id="f-proy-pres" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Estado</label>
+          <select class="form-input" id="f-proy-estado">
+            <option>Activo</option><option>Planificado</option><option>Completado</option><option>Pausado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea class="form-input" id="f-proy-desc" rows="2" placeholder="Descripción del proyecto..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-proy')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProyecto()">Guardar Proyecto</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPUESTO: Create/Edit -->
+<div class="overlay" id="m-rep">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div><div class="modal-title" id="m-rep-title">Nuevo Repuesto</div></div>
+      <button class="modal-close" onclick="closeModal('m-rep')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-rep-id">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Código <span class="req">*</span></label><input class="form-input" id="f-rep-cod" placeholder="FLT-001"></div>
+        <div class="form-group"><label class="form-label">Nombre <span class="req">*</span></label><input class="form-input" id="f-rep-nom" placeholder="Filtro de aceite hidráulico"></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Categoría</label>
+          <select class="form-input" id="f-rep-cat">
+            <option>Filtros</option><option>Lubricantes</option><option>Frenos</option>
+            <option>Motor</option><option>Hidráulico</option><option>Eléctrico</option><option>Neumáticos</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Proveedor</label><input class="form-input" id="f-rep-prov" placeholder="Proveedor S.A."></div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-group"><label class="form-label">Stock actual</label><input class="form-input" id="f-rep-stock" type="number" placeholder="0"></div>
+        <div class="form-group"><label class="form-label">Stock mínimo</label><input class="form-input" id="f-rep-min" type="number" placeholder="5"></div>
+        <div class="form-group"><label class="form-label">Precio unitario (COP)</label><input class="form-input" id="f-rep-precio" type="number" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Equipos compatibles</label><input class="form-input" id="f-rep-compat" placeholder="CAT 320D, JD 310SL..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-rep')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveRepuesto()">Guardar Repuesto</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPUESTO: Ajuste de Stock -->
+<div class="overlay" id="m-rep-ajuste">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div><div class="modal-title">Ajuste de Stock</div></div>
+      <button class="modal-close" onclick="closeModal('m-rep-ajuste')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Repuesto</label>
+        <select class="form-input" id="f-ajuste-rep"></select>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-input" id="f-ajuste-tipo">
+            <option>Entrada</option><option>Salida</option><option>Ajuste</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Cantidad</label><input class="form-input" id="f-ajuste-cant" type="number" placeholder="0" min="1"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Motivo</label><input class="form-input" id="f-ajuste-mot" placeholder="Compra, uso en OT-001, etc."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-rep-ajuste')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveAjuste()">Aplicar Ajuste</button>
+    </div>
+  </div>
+</div>
+
+<!-- COSTO: Create -->
+<div class="overlay" id="m-costo">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div><div class="modal-title">Registrar Costo</div></div>
+      <button class="modal-close" onclick="closeModal('m-costo')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="f-costo-fecha" type="date"></div>
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-input" id="f-costo-tipo">
+            <option>Mano de obra</option><option>Repuesto</option><option>Combustible</option><option>Externo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Equipo</label>
+          <select class="form-input" id="f-costo-equip"><option value="">General</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">OT Referencia</label><input class="form-input" id="f-costo-ot" placeholder="OT-001 (opcional)"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción</label><input class="form-input" id="f-costo-desc" placeholder="Descripción del costo"></div>
+      <div class="form-group"><label class="form-label">Monto (COP) <span class="req">*</span></label><input class="form-input" id="f-costo-monto" type="number" placeholder="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-costo')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCosto()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOCUMENTO: Create -->
+<div class="overlay" id="m-doc">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-header-icon"><svg width="18" height="18" fill="none" stroke="var(--stone-900)" stroke-width="2.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div><div class="modal-title" id="m-doc-title">Subir Documento</div></div>
+      <button class="modal-close" onclick="closeModal('m-doc')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="f-doc-id">
+      <div class="form-group"><label class="form-label">Nombre del Documento <span class="req">*</span></label><input class="form-input" id="f-doc-nom" placeholder="SOAT Excavadora CAT"></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-input" id="f-doc-tipo">
+            <option>SOAT</option><option>Revisión Técnico-Mecánica</option><option>Seguro</option>
+            <option>Manual</option><option>Certificación</option><option>Contrato</option><option>Garantía</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Equipo</label>
+          <select class="form-input" id="f-doc-equip"><option value="">General</option></select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Fecha emisión</label><input class="form-input" id="f-doc-emi" type="date"></div>
+        <div class="form-group"><label class="form-label">Fecha vencimiento</label><input class="form-input" id="f-doc-venc" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Archivo (simulado)</label>
+        <div style="border:2px dashed var(--stone-200);padding:20px;text-align:center;background:var(--stone-50)">
+          <div style="font-size:11px;color:var(--stone-400)">En demo: el nombre del archivo se registra sin subir</div>
+          <input class="form-input" id="f-doc-archivo" placeholder="nombre_archivo.pdf" style="margin-top:8px">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-doc')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveDoc()">Guardar Documento</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="overlay" id="m-confirm">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-header" style="background:var(--red)">
+      <div class="modal-header-icon" style="background:rgba(255,255,255,.2)"><svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
+      <div class="modal-title">Confirmar eliminación</div>
+      <button class="modal-close" onclick="closeModal('m-confirm')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-msg" style="font-size:13px;color:var(--stone-600);line-height:1.5">¿Está seguro que desea eliminar este registro?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('m-confirm')">Cancelar</button>
+      <button class="btn btn-danger" id="confirm-btn">Eliminar</button>
+    </div>
+  </div>
+</div>
+<script>
+/* ═══════════════════════════════════════════════════════
+   DATA — In-memory store (simulates Supabase)
+═══════════════════════════════════════════════════════ */
+let nextId = 100;
+const uid = () => ++nextId;
+const today = new Date().toISOString().slice(0,10);
+const addDays = (d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r.toISOString().slice(0,10)};
+const subDays = (d,n)=>addDays(d,-n);
+
+let proyectos = [
+  {id:1,nombre:'Vía Campoalegre-La Plata',cliente:'INVIAS',loc:'Huila',ini:'2024-03-01',fin:'2025-06-30',pres:4800000000,estado:'Activo',desc:'Pavimentación y mejoramiento de 32 km de vía.',pct:62},
+  {id:2,nombre:'Anillo Vial Sur Neiva',cliente:'Alcaldía de Neiva',loc:'Neiva, Huila',ini:'2024-07-01',fin:'2025-12-31',pres:2300000000,estado:'Activo',desc:'Construcción de 8 km de anillo vial urbano.',pct:34},
+  {id:3,nombre:'Corredor Logístico Villavicencio',cliente:'CORMACARENA',loc:'Meta',ini:'2025-01-01',fin:'2025-09-30',pres:1750000000,estado:'Planificado',desc:'Mejoramiento de vía rural y puentes.',pct:0},
+  {id:4,nombre:'Rehabilitación Puente El Venado',cliente:'Gobernación Meta',loc:'Meta',ini:'2023-06-01',fin:'2024-02-28',pres:890000000,estado:'Completado',desc:'Rehabilitación estructural del puente.',pct:100},
+];
+
+let equipos = [
+  {id:1,cod:'EQ-001',nom:'Excavadora Hidráulica CAT 320',tipo:'Excavadora',marca:'Caterpillar',modelo:'320D',anio:2019,serie:'CAT0320D1234',estado:'Operativo',hor:8420,pm_int:500,pm_next:8500,proy_id:1,obs:''},
+  {id:2,cod:'EQ-002',nom:'Retroexcavadora JD 310SL',tipo:'Retroexcavadora',marca:'John Deere',modelo:'310SL',anio:2021,serie:'JD310SL5678',estado:'Operativo',hor:3210,pm_int:250,pm_next:3250,proy_id:1,obs:''},
+  {id:3,cod:'EQ-003',nom:'Motoniveladora VHP F106B',tipo:'Motoniveladora',marca:'Volvo',modelo:'F106B',anio:2018,serie:'VOL106FB9012',estado:'En mantenimiento',hor:12850,pm_int:1000,pm_next:13000,proy_id:2,obs:'En cambio de aceite y filtros'},
+  {id:4,cod:'EQ-004',nom:'Compactador Dynapac CA250',tipo:'Compactador',marca:'Dynapac',modelo:'CA250',anio:2020,serie:'DYN250CA3456',estado:'Operativo',hor:5640,pm_int:500,pm_next:5700,proy_id:2,obs:''},
+  {id:5,cod:'EQ-005',nom:'Camión Volqueta Scania P360',tipo:'Camión Volqueta',marca:'Scania',modelo:'P360',anio:2022,serie:'SCA360P7890',estado:'Operativo',hor:28400,pm_int:500,pm_next:28500,proy_id:1,obs:''},
+  {id:6,cod:'EQ-006',nom:'Grúa Telescópica Grove RT700E',tipo:'Grúa',marca:'Grove',modelo:'RT700E',anio:2017,serie:'GRV700E2222',estado:'Fuera de servicio',hor:14200,pm_int:2000,pm_next:15000,proy_id:null,obs:'Esperando repuesto hidráulico'},
+];
+
+let ordenes = [
+  {id:1,num:'OT-2025-001',equip_id:3,tipo:'Preventivo',prio:'Alta',desc:'Cambio de aceite de motor, filtros de aceite, aire y combustible. Revisión de mangueras.',tec:'Miguel Torres',fecha:subDays(today,5),costo_est:2800000,horas_est:6,estado:'En progreso'},
+  {id:2,num:'OT-2025-002',equip_id:1,tipo:'Correctivo',prio:'Crítica',desc:'Falla en sistema hidráulico - pérdida de presión en brazo principal.',tec:'Carlos Pérez',fecha:subDays(today,2),costo_est:5500000,horas_est:10,estado:'Abierta'},
+  {id:3,num:'OT-2025-003',equip_id:2,tipo:'Preventivo',prio:'Normal',desc:'PM 250 horas: cambio de aceite hidráulico y filtros.',tec:'Miguel Torres',fecha:addDays(today,3),costo_est:1200000,horas_est:4,estado:'Abierta'},
+  {id:4,num:'OT-2025-004',equip_id:5,tipo:'Correctivo',prio:'Normal',desc:'Revisión de sistema de frenos - ruido inusual al frenar.',tec:'Juan Ramírez',fecha:subDays(today,10),costo_est:800000,horas_est:3,estado:'Cerrada'},
+  {id:5,num:'OT-2025-005',equip_id:4,tipo:'Preventivo',prio:'Normal',desc:'PM 500 horas: lubricación general y ajuste de rodamientos.',tec:'Pedro Gómez',fecha:subDays(today,1),costo_est:950000,horas_est:4,estado:'En progreso'},
+  {id:6,num:'OT-2025-006',equip_id:6,tipo:'Correctivo',prio:'Crítica',desc:'Falla en cilindro hidráulico de pluma. Se requiere reemplazo.',tec:'Carlos Pérez',fecha:subDays(today,15),costo_est:12000000,horas_est:16,estado:'Abierta'},
+];
+
+let planes_pm = [
+  {id:1,nom:'PM 500h Motor',equip_id:1,tipo:'Horómetro',intervalo:500,ultimo:subDays(today,45),proximo:addDays(today,30),pct:85,tareas:'1. Cambio aceite motor\n2. Filtros aceite/aire/comb.\n3. Revisión mangueras'},
+  {id:2,nom:'PM 250h Hidráulico',equip_id:2,tipo:'Horómetro',intervalo:250,ultimo:subDays(today,10),proximo:addDays(today,60),pct:20,tareas:'1. Cambio aceite hidráulico\n2. Filtros retorno\n3. Inspección cilindros'},
+  {id:3,nom:'PM 1000h General',equip_id:3,tipo:'Horómetro',intervalo:1000,ultimo:subDays(today,120),proximo:subDays(today,5),pct:102,tareas:'1. Overhaul motor\n2. Revisión tren de rodaje\n3. Calibración de cuchilla'},
+  {id:4,nom:'PM Semestral',equip_id:4,tipo:'Calendario',intervalo:180,ultimo:subDays(today,60),proximo:addDays(today,120),pct:33,tareas:'1. Engrase puntos de lubricación\n2. Revisión correas\n3. Ajuste rodamientos'},
+  {id:5,nom:'PM 500km Camión',equip_id:5,tipo:'Mixto',intervalo:500,ultimo:subDays(today,7),proximo:addDays(today,15),pct:70,tareas:'1. Cambio aceite y filtros\n2. Revisión frenos\n3. Luces y señalización'},
+];
+
+let repuestos = [
+  {id:1,cod:'FLT-001',nom:'Filtro aceite hidráulico CAT',cat:'Filtros',prov:'Ferreco S.A.',stock:8,min:5,precio:145000,compat:'CAT 320D, CAT 316'},
+  {id:2,cod:'FLT-002',nom:'Filtro de aire primario JD',cat:'Filtros',prov:'Agromaquinaria',stock:3,min:4,precio:89000,compat:'JD 310SL, JD 410K'},
+  {id:3,cod:'LUB-001',nom:'Aceite Motor SAE 15W-40 (4L)',cat:'Lubricantes',prov:'Mobil Colombia',stock:24,min:12,precio:52000,compat:'Universal'},
+  {id:4,cod:'LUB-002',nom:'Aceite Hidráulico ISO 46 (5L)',cat:'Lubricantes',prov:'Mobil Colombia',stock:0,min:6,precio:68000,compat:'Universal'},
+  {id:5,cod:'FRE-001',nom:'Pastilla de freno trasero',cat:'Frenos',prov:'Fremax',stock:12,min:8,precio:180000,compat:'Scania P360, Scania G360'},
+  {id:6,cod:'MOT-001',nom:'Correa de distribución',cat:'Motor',prov:'Gates',stock:2,min:2,precio:320000,compat:'Motoniveladora Volvo F106B'},
+  {id:7,cod:'HID-001',nom:'Manguera hidráulica 1"x2m',cat:'Hidráulico',prov:'Parker Colombia',stock:6,min:4,precio:215000,compat:'Universal'},
+  {id:8,cod:'ELE-001',nom:'Batería 12V 150Ah',cat:'Eléctrico',prov:'Moura',stock:4,min:2,precio:580000,compat:'Universal'},
+];
+
+let costos = [
+  {id:1,fecha:subDays(today,15),ref:'OT-2025-004',equip_id:5,tipo:'Repuesto',desc:'Kit pastillas de freno',monto:360000},
+  {id:2,fecha:subDays(today,15),ref:'OT-2025-004',equip_id:5,tipo:'Mano de obra',desc:'Técnico 3 horas',monto:240000},
+  {id:3,fecha:subDays(today,5),ref:'OT-2025-001',equip_id:3,tipo:'Repuesto',desc:'Filtros + aceite motor',monto:420000},
+  {id:4,fecha:subDays(today,5),ref:'OT-2025-001',equip_id:3,tipo:'Mano de obra',desc:'Técnico 6 horas',monto:480000},
+  {id:5,fecha:subDays(today,2),ref:'OT-2025-002',equip_id:1,tipo:'Externo',desc:'Diagnóstico hidráulico',monto:850000},
+  {id:6,fecha:subDays(today,30),ref:'General',equip_id:null,tipo:'Combustible',desc:'Combustible flota marzo',monto:3200000},
+  {id:7,fecha:subDays(today,60),ref:'General',equip_id:null,tipo:'Combustible',desc:'Combustible flota febrero',monto:2950000},
+  {id:8,fecha:subDays(today,90),ref:'General',equip_id:null,tipo:'Combustible',desc:'Combustible flota enero',monto:3100000},
+];
+
+let documentos = [
+  {id:1,nom:'SOAT EQ-001 2025',tipo:'SOAT',equip_id:1,emi:'2025-01-15',venc:'2026-01-14',arch:'SOAT_EQ001_2025.pdf'},
+  {id:2,nom:'RTM EQ-001',tipo:'Revisión Técnico-Mecánica',equip_id:1,emi:'2024-11-20',venc:addDays(today,15),arch:'RTM_EQ001.pdf'},
+  {id:3,nom:'SOAT EQ-002 2025',tipo:'SOAT',equip_id:2,emi:'2025-02-01',venc:'2026-01-31',arch:'SOAT_EQ002_2025.pdf'},
+  {id:4,nom:'Manual CAT 320D',tipo:'Manual',equip_id:1,emi:'2019-06-01',venc:null,arch:'Manual_CAT320D.pdf'},
+  {id:5,nom:'Seguro Maquinaria Amarilla',tipo:'Seguro',equip_id:null,emi:'2025-01-01',venc:subDays(today,5),arch:'Seguro_Maquinaria_2025.pdf'},
+  {id:6,nom:'Certificación Grúa Grove',tipo:'Certificación',equip_id:6,emi:'2023-08-10',venc:addDays(today,8),arch:'Cert_Grua_Grove.pdf'},
+];
+
+/* ═══════════════════════════════════════════════════════
+   NAVIGATION & LAYOUT
+═══════════════════════════════════════════════════════ */
+const PAGE_TITLES = {
+  dashboard:'Dashboard',equipos:'Equipos',ordenes:'Órdenes de Trabajo',
+  mantenimiento:'Mantenimiento PM',proyectos:'Proyectos',repuestos:'Repuestos',
+  finanzas:'Finanzas',documentos:'Documentos',telemetria:'Telemetría GPS',
+  analytics:'Analytics BI',reportes:'Reportes'
+};
+let currentPage = 'dashboard';
+let sidebarCollapsed = false;
+let sidebarMobileOpen = false;
+
+function nav(page, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page]||page;
+  currentPage = page;
+  // Close mobile sidebar
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('backdrop').classList.remove('show');
+  // Render
+  const renders = {
+    dashboard: renderDashboard, equipos: renderEquipos, ordenes: renderOrdenes,
+    mantenimiento: renderMantenimiento, proyectos: renderProyectos,
+    repuestos: renderRepuestos, finanzas: renderFinanzas,
+    documentos: renderDocumentos, telemetria: renderTelemetria,
+    analytics: renderAnalytics, reportes: renderReportes
+  };
+  if (renders[page]) renders[page]();
+}
+
+function toggleSidebar() {
+  const mob = window.innerWidth < 768;
+  const sb = document.getElementById('sidebar');
+  if (mob) {
+    sidebarMobileOpen = !sidebarMobileOpen;
+    sb.classList.toggle('mobile-open', sidebarMobileOpen);
+    document.getElementById('backdrop').classList.toggle('show', sidebarMobileOpen);
+  } else {
+    sidebarCollapsed = !sidebarCollapsed;
+    sb.classList.toggle('collapsed', sidebarCollapsed);
+  }
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('backdrop').classList.remove('show');
+  sidebarMobileOpen = false;
+}
+
+/* ═══════════════════════════════════════════════════════
+   TOAST & CONFIRM
+═══════════════════════════════════════════════════════ */
+function toast(msg, type='success') {
+  const a = document.getElementById('toast-area');
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${msg}</span>`;
+  a.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}
+function confirmDelete(msg, cb) {
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-btn').onclick = () => { cb(); closeModal('m-confirm'); };
+  openModal('m-confirm');
+}
+
+/* ═══════════════════════════════════════════════════════
+   MODALS
+═══════════════════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+// Close on overlay click
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); });
+});
+
+function switchTab(group, idx, btn) {
+  const content = btn.closest('.modal-body') || btn.closest('.page');
+  const tabs = btn.parentElement.querySelectorAll('.modal-tab');
+  tabs.forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  content.querySelectorAll('.modal-tab-content').forEach((c,i)=>{
+    c.classList.toggle('active', i===idx);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════ */
+const fCOP = n => 'COP '+Number(n||0).toLocaleString('es-CO');
+const fDate = d => d ? new Date(d+'T00:00').toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const daysTo = d => { if(!d) return null; const diff = Math.round((new Date(d)-new Date())/(86400000)); return diff; };
+
+function estadoEquipo(e) {
+  const map = {'Operativo':'badge-green','En mantenimiento':'badge-amber','Fuera de servicio':'badge-red'};
+  return `<span class="badge ${map[e]||'badge-gray'}">${e}</span>`;
+}
+function estadoOT(e) {
+  const map = {'Abierta':'badge-blue','En progreso':'badge-amber','Cerrada':'badge-green','Cancelada':'badge-gray'};
+  return `<span class="badge ${map[e]||'badge-gray'}">${e}</span>`;
+}
+function prioOT(p) {
+  const map = {'Crítica':'badge-red','Alta':'badge-orange','Normal':'badge-blue','Baja':'badge-gray'};
+  return `<span class="badge ${map[p]||'badge-gray'}">${p}</span>`;
+}
+function docBadge(d) {
+  const dt = daysTo(d);
+  if(d===null) return `<span class="badge badge-blue">Sin vencimiento</span>`;
+  if(dt<0) return `<span class="badge badge-red">Vencido</span>`;
+  if(dt<=30) return `<span class="badge badge-amber">Por vencer (${dt}d)</span>`;
+  return `<span class="badge badge-green">Vigente</span>`;
+}
+function docEstado(d) {
+  const dt = daysTo(d);
+  if(d===null) return 'Vigente';
+  if(dt<0) return 'Vencido';
+  if(dt<=30) return 'Por vencer';
+  return 'Vigente';
+}
+function pmBadge(pct) {
+  if(pct>=100) return '<span class="badge badge-red">Vencido</span>';
+  if(pct>=80)  return '<span class="badge badge-amber">Próximo</span>';
+  return '<span class="badge badge-green">Al día</span>';
+}
+function getEquipNom(id) { const e=equipos.find(x=>x.id==id); return e?e.nom:'—'; }
+function getEquipCod(id) { const e=equipos.find(x=>x.id==id); return e?e.cod:'—'; }
+function getProyNom(id) { const p=proyectos.find(x=>x.id==id); return p?p.nombre:'Sin proyecto'; }
+function buildEquipSelect(selId, val=null) {
+  const s = document.getElementById(selId);
+  if(!s) return;
+  s.innerHTML = '<option value="">Sin asignar</option>' + equipos.map(e=>
+    `<option value="${e.id}" ${e.id==val?'selected':''}>${e.cod} · ${e.nom}</option>`).join('');
+}
+function buildProySelect(selId, val=null) {
+  const s = document.getElementById(selId);
+  if(!s) return;
+  s.innerHTML = '<option value="">Sin asignar</option>' + proyectos.map(p=>
+    `<option value="${p.id}" ${p.id==val?'selected':''}>${p.nombre}</option>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════════════════════ */
+function toggleNotif() {
+  const p = document.getElementById('notif-panel');
+  const vis = p.style.display==='block';
+  if(!vis) renderNotifs();
+  p.style.display = vis?'none':'block';
+}
+function renderNotifs() {
+  const alerts = [
+    {sev:'red',   title:'Stock crítico: Aceite Hidráulico ISO 46', msg:'Stock actual: 0 unidades. Mínimo: 6.'},
+    {sev:'amber', title:'PM Vencido: EQ-003 Motoniveladora',        msg:'Plan PM 1000h vencido hace 5 días.'},
+    {sev:'amber', title:'Documento por vencer: RTM EQ-001',        msg:'Vence en 15 días.'},
+    {sev:'red',   title:'OT Crítica abierta: OT-2025-002',         msg:'Falla hidráulica CAT 320 sin atender.'},
+  ];
+  document.getElementById('notif-list').innerHTML = alerts.map(a=>`
+    <div style="padding:11px 16px;border-bottom:1px solid var(--stone-100);display:flex;gap:10px;align-items:flex-start">
+      <span class="sdot" style="background:var(--${a.sev});margin-top:4px"></span>
+      <div>
+        <div style="font-family:var(--font-condensed);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px">${a.title}</div>
+        <div style="font-size:12px;color:var(--stone-500)">${a.msg}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════
+   MINI CHART RENDERER
+═══════════════════════════════════════════════════════ */
+function barChart(containerId, data, color='var(--amber)', h=100) {
+  const max = Math.max(...data.map(d=>d.v), 1);
+  document.getElementById(containerId).innerHTML = `
+    <div class="chart-bar-wrap" style="height:${h}px">
+      ${data.map(d=>`
+        <div class="chart-bar" style="height:${Math.max((d.v/max)*100,2)}%;background:${color}">
+          <span class="chart-bar-label">${d.l}</span>
+          <span class="chart-bar-val">${d.fmt||d.v}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: DASHBOARD
+═══════════════════════════════════════════════════════ */
+function renderDashboard() {
+  const total = equipos.length;
+  const operativos = equipos.filter(e=>e.estado==='Operativo').length;
+  const otAbiertas = ordenes.filter(o=>o.estado==='Abierta'||o.estado==='En progreso').length;
+  const pmVencidos = planes_pm.filter(p=>p.pct>=100).length;
+  const stockBajo = repuestos.filter(r=>r.stock<=r.min).length;
+
+  document.getElementById('dash-kpis').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Disponibilidad Flota</div>
+      <div class="kpi-value" style="color:var(--green)">${Math.round(operativos/total*100)}%</div>
+      <div class="kpi-sub">${operativos} de ${total} equipos operativos</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:${Math.round(operativos/total*100)}%;background:var(--green)"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">OTs Activas</div>
+      <div class="kpi-value" style="color:var(--amber)">${otAbiertas}</div>
+      <div class="kpi-sub">${ordenes.filter(o=>o.estado==='En progreso').length} en progreso · ${ordenes.filter(o=>o.estado==='Abierta').length} abiertas</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:${Math.min(otAbiertas*15,100)}%;background:var(--amber)"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">PMs Vencidos</div>
+      <div class="kpi-value" style="color:${pmVencidos>0?'var(--red)':'var(--green)'}">${pmVencidos}</div>
+      <div class="kpi-sub">${planes_pm.filter(p=>p.pct>=80&&p.pct<100).length} próximos · ${planes_pm.length} planes activos</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:${Math.min(pmVencidos*33,100)}%;background:var(--red)"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Stock Crítico</div>
+      <div class="kpi-value" style="color:${stockBajo>0?'var(--red)':'var(--green)'}">${stockBajo}</div>
+      <div class="kpi-sub">repuestos bajo mínimo</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:${Math.min(stockBajo*20,100)}%;background:var(--red)"></div></div>
+    </div>`;
+
+  // Recent OTs
+  const active = ordenes.filter(o=>o.estado!=='Cerrada'&&o.estado!=='Cancelada').slice(0,5);
+  document.getElementById('dash-ot-tbody').innerHTML = active.map(o=>`
+    <tr>
+      <td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${o.num}</td>
+      <td>${getEquipCod(o.equip_id)}</td>
+      <td>${prioOT(o.prio)}</td>
+      <td>${estadoOT(o.estado)}</td>
+      <td style="font-size:12px;color:var(--stone-500)">${o.tec}</td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--stone-300);padding:20px">Sin OTs activas</td></tr>';
+
+  // Alerts
+  const alertas = [
+    ...planes_pm.filter(p=>p.pct>=100).map(p=>({sev:'red',   msg:`PM Vencido: ${p.nom} en ${getEquipCod(p.equip_id)}`})),
+    ...planes_pm.filter(p=>p.pct>=80&&p.pct<100).map(p=>({sev:'amber',msg:`PM Próximo: ${p.nom} en ${getEquipCod(p.equip_id)}`})),
+    ...repuestos.filter(r=>r.stock===0).map(r=>({sev:'red',   msg:`Sin stock: ${r.nom}`})),
+    ...repuestos.filter(r=>r.stock>0&&r.stock<=r.min).map(r=>({sev:'amber',msg:`Stock bajo: ${r.nom} (${r.stock})`})),
+    ...documentos.filter(d=>{const dt=daysTo(d.venc);return dt!==null&&dt<0}).map(d=>({sev:'red',msg:`Documento vencido: ${d.nom}`})),
+    ...documentos.filter(d=>{const dt=daysTo(d.venc);return dt!==null&&dt>=0&&dt<=30}).map(d=>({sev:'amber',msg:`Por vencer (${daysTo(d.venc)}d): ${d.nom}`})),
+  ].slice(0,6);
+
+  document.getElementById('dash-alerts').innerHTML = alertas.length ? alertas.map(a=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--stone-100)">
+      <span class="sdot" style="background:var(--${a.sev});flex-shrink:0"></span>
+      <span style="font-size:12px;color:var(--stone-600)">${a.msg}</span>
+    </div>`).join('') : '<div style="color:var(--stone-300);font-size:12px;padding:10px 0">Sin alertas activas</div>';
+
+  // Avail chart
+  const disp = equipos.slice(0,5).map(e=>({l:e.cod.split('-')[1], v:e.estado==='Operativo'?Math.floor(Math.random()*20+78):Math.floor(Math.random()*30+20),fmt:''}));
+  barChart('dash-chart', disp, 'var(--amber)', 80);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: EQUIPOS
+═══════════════════════════════════════════════════════ */
+let equipPage = 1; const EQUIP_PP = 8;
+
+function renderEquipos() {
+  const q = (document.getElementById('equip-search')||{}).value?.toLowerCase()||'';
+  const tipo = (document.getElementById('equip-filter-tipo')||{}).value||'';
+  const estado = (document.getElementById('equip-filter-estado')||{}).value||'';
+  let rows = equipos.filter(e=>
+    (!q || e.cod.toLowerCase().includes(q) || e.nom.toLowerCase().includes(q) || (e.marca||'').toLowerCase().includes(q)) &&
+    (!tipo || e.tipo===tipo) && (!estado || e.estado===estado)
+  );
+  const total = rows.length;
+  const pages = Math.ceil(total/EQUIP_PP);
+  if(equipPage > pages) equipPage = 1;
+  rows = rows.slice((equipPage-1)*EQUIP_PP, equipPage*EQUIP_PP);
+
+  document.getElementById('equip-tbody').innerHTML = rows.map(e=>{
+    const dias = daysTo(null);
+    const hLeft = e.pm_next - e.hor;
+    const pmColor = hLeft <= 0 ? 'var(--red)' : hLeft <= 50 ? 'var(--amber-dark)' : 'var(--stone-500)';
+    return `<tr>
+      <td><span class="sdot" style="background:${{Operativo:'var(--green)','En mantenimiento':'var(--amber)','Fuera de servicio':'var(--red)'}[e.estado]}"></span></td>
+      <td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${e.cod}</td>
+      <td>
+        <div style="font-weight:600;font-size:13px">${e.nom}</div>
+        <div style="font-size:11px;color:var(--stone-400)">${e.marca} ${e.modelo} · ${e.anio}</div>
+      </td>
+      <td>${e.tipo}</td>
+      <td style="font-size:12px;color:var(--stone-500)">${getProyNom(e.proy_id)}</td>
+      <td style="font-family:var(--font-condensed);font-weight:700">${e.hor.toLocaleString('es-CO')} h</td>
+      <td>${estadoEquipo(e.estado)}</td>
+      <td style="font-size:12px;color:${pmColor};font-family:var(--font-condensed);font-weight:700">
+        ${hLeft<=0?'Vencido':hLeft+' h'}
+      </td>
+      <td>
+        <div class="tbl-actions">
+          <button class="btn-icon" title="Ver detalle" onclick="openEquipDetail(${e.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="btn-icon" title="Editar" onclick="openEquipModal(${e.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Eliminar" onclick="deleteEquipo(${e.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--stone-300);padding:30px">Sin resultados</td></tr>';
+
+  // Pagination
+  let pag = `<span class="page-info">${total} equipos</span>`;
+  for(let i=1;i<=pages;i++) pag += `<button class="page-btn ${i===equipPage?'active':''}" onclick="equipPage=${i};renderEquipos()">${i}</button>`;
+  document.getElementById('equip-pagination').innerHTML = pag;
+}
+
+function openEquipModal(id=null) {
+  const e = id ? equipos.find(x=>x.id==id) : null;
+  document.getElementById('m-equip-title').textContent = e ? 'Editar Equipo' : 'Nuevo Equipo';
+  document.getElementById('f-equip-id').value = e?.id||'';
+  document.getElementById('f-equip-cod').value = e?.cod||'';
+  document.getElementById('f-equip-nom').value = e?.nom||'';
+  document.getElementById('f-equip-tipo').value = e?.tipo||'';
+  document.getElementById('f-equip-estado').value = e?.estado||'Operativo';
+  document.getElementById('f-equip-marca').value = e?.marca||'';
+  document.getElementById('f-equip-modelo').value = e?.modelo||'';
+  document.getElementById('f-equip-anio').value = e?.anio||'';
+  document.getElementById('f-equip-serie').value = e?.serie||'';
+  document.getElementById('f-equip-hor').value = e?.hor||0;
+  document.getElementById('f-equip-pm').value = e?.pm_next||500;
+  document.getElementById('f-equip-obs').value = e?.obs||'';
+  buildProySelect('f-equip-proy', e?.proy_id);
+  openModal('m-equip');
+}
+function saveEquipo() {
+  const cod = document.getElementById('f-equip-cod').value.trim();
+  const nom = document.getElementById('f-equip-nom').value.trim();
+  const tipo = document.getElementById('f-equip-tipo').value;
+  if(!cod||!nom||!tipo) return toast('Complete los campos obligatorios','error');
+  const id = document.getElementById('f-equip-id').value;
+  const obj = {
+    cod, nom, tipo,
+    marca: document.getElementById('f-equip-marca').value,
+    modelo: document.getElementById('f-equip-modelo').value,
+    anio: +document.getElementById('f-equip-anio').value||new Date().getFullYear(),
+    serie: document.getElementById('f-equip-serie').value,
+    estado: document.getElementById('f-equip-estado').value,
+    hor: +document.getElementById('f-equip-hor').value||0,
+    pm_next: +document.getElementById('f-equip-pm').value||500,
+    pm_int: +document.getElementById('f-equip-pm').value||500,
+    proy_id: +document.getElementById('f-equip-proy').value||null,
+    obs: document.getElementById('f-equip-obs').value,
+  };
+  if(id) { Object.assign(equipos.find(e=>e.id==id), obj); toast('Equipo actualizado'); }
+  else { equipos.push({id:uid(),...obj}); toast('Equipo creado'); }
+  closeModal('m-equip'); renderEquipos();
+}
+function deleteEquipo(id) {
+  const e = equipos.find(x=>x.id==id);
+  confirmDelete(`¿Eliminar "${e.nom}"? Esta acción no se puede deshacer.`, ()=>{
+    equipos = equipos.filter(x=>x.id!==id);
+    toast('Equipo eliminado'); renderEquipos();
+  });
+}
+function openEquipDetail(id) {
+  const e = equipos.find(x=>x.id==id);
+  document.getElementById('detail-equip-name').textContent = e.nom;
+  document.getElementById('detail-equip-sub').textContent = `${e.cod} · ${e.marca} ${e.modelo}`;
+  document.getElementById('detail-equip-badge').innerHTML = estadoEquipo(e.estado);
+
+  // Tab 0: Ficha
+  document.getElementById('detail-ficha').innerHTML = `
+    ${[
+      ['Código',e.cod],['Tipo',e.tipo],['Marca',e.marca],['Modelo',e.modelo],
+      ['Año',e.anio],['Número serie',e.serie||'—'],
+      ['Horómetro actual',e.hor.toLocaleString('es-CO')+' h'],
+      ['Próximo PM',e.pm_next.toLocaleString('es-CO')+' h (faltan '+(e.pm_next-e.hor)+' h)'],
+      ['Proyecto',getProyNom(e.proy_id)],
+      ['Observaciones',e.obs||'—']
+    ].map(([k,v])=>`<div class="detail-row"><span class="detail-key">${k}</span><span class="detail-val">${v}</span></div>`).join('')}`;
+
+  // Tab 1: PM
+  const eqPm = planes_pm.filter(p=>p.equip_id==id);
+  document.getElementById('detail-pm').innerHTML = eqPm.length ? eqPm.map(p=>`
+    <div style="padding:10px;border:1px solid var(--border);margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-family:var(--font-condensed);font-weight:700;font-size:13px">${p.nom}</span>
+        ${pmBadge(p.pct)}
+      </div>
+      <div style="font-size:12px;color:var(--stone-500)">Intervalo: ${p.intervalo} ${p.tipo==='Calendario'?'días':'h'} · Próximo: ${fDate(p.proximo)}</div>
+      <div class="pbar" style="margin-top:8px"><div class="pbar-fill" style="width:${Math.min(p.pct,100)}%;background:${p.pct>=100?'var(--red)':p.pct>=80?'var(--amber)':'var(--green)'}"></div></div>
+    </div>`).join('') : '<div style="color:var(--stone-300);padding:20px;text-align:center">Sin planes PM asignados</div>';
+
+  // Tab 2: OT History
+  const eqOts = ordenes.filter(o=>o.equip_id==id);
+  document.getElementById('detail-ot').innerHTML = eqOts.length ? `
+    <table class="tbl">
+      <thead><tr><th>N° OT</th><th>Tipo</th><th>Descripción</th><th>Estado</th><th>Fecha</th></tr></thead>
+      <tbody>${eqOts.map(o=>`<tr><td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${o.num}</td><td>${o.tipo}</td><td style="font-size:12px">${o.desc.slice(0,60)}…</td><td>${estadoOT(o.estado)}</td><td style="font-size:12px">${fDate(o.fecha)}</td></tr>`).join('')}</tbody>
+    </table>` : '<div style="color:var(--stone-300);padding:20px;text-align:center">Sin órdenes de trabajo</div>';
+
+  // Tab 3: Docs
+  const eqDocs = documentos.filter(d=>d.equip_id==id);
+  document.getElementById('detail-docs').innerHTML = eqDocs.length ? eqDocs.map(d=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--stone-100)">
+      <div><div style="font-weight:600;font-size:13px">${d.nom}</div><div style="font-size:11px;color:var(--stone-400)">${d.tipo} · Vence: ${fDate(d.venc)}</div></div>
+      ${docBadge(d.venc)}
+    </div>`).join('') : '<div style="color:var(--stone-300);padding:20px;text-align:center">Sin documentos</div>';
+
+  // Reset tabs
+  document.querySelectorAll('#m-equip-detail .modal-tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('#m-equip-detail .modal-tab-content').forEach((c,i)=>c.classList.toggle('active',i===0));
+  openModal('m-equip-detail');
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: ÓRDENES DE TRABAJO
+═══════════════════════════════════════════════════════ */
+let otPage = 1; const OT_PP = 8;
+
+function renderOrdenes() {
+  const q = (document.getElementById('ot-search')||{}).value?.toLowerCase()||'';
+  const tipo = (document.getElementById('ot-filter-tipo')||{}).value||'';
+  const estado = (document.getElementById('ot-filter-estado')||{}).value||'';
+  let rows = ordenes.filter(o=>
+    (!q || o.num.toLowerCase().includes(q) || o.desc.toLowerCase().includes(q) || getEquipNom(o.equip_id).toLowerCase().includes(q)) &&
+    (!tipo || o.tipo===tipo) && (!estado || o.estado===estado)
+  );
+  const total = rows.length;
+  const pages = Math.ceil(total/OT_PP)||1;
+  if(otPage>pages) otPage=1;
+  rows = rows.slice((otPage-1)*OT_PP, otPage*OT_PP);
+
+  document.getElementById('ot-tbody').innerHTML = rows.map(o=>`
+    <tr>
+      <td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${o.num}</td>
+      <td>
+        <div style="font-size:12px;font-weight:600">${getEquipCod(o.equip_id)}</div>
+        <div style="font-size:11px;color:var(--stone-400)">${getEquipNom(o.equip_id).slice(0,28)}</div>
+      </td>
+      <td><span class="badge badge-blue">${o.tipo}</span></td>
+      <td>${prioOT(o.prio)}</td>
+      <td style="font-size:12px;color:var(--stone-600);max-width:200px">${o.desc.slice(0,60)}${o.desc.length>60?'…':''}</td>
+      <td style="font-size:12px;color:var(--stone-500)">${o.tec}</td>
+      <td>${estadoOT(o.estado)}</td>
+      <td style="font-size:12px;color:var(--stone-400)">${fDate(o.fecha)}</td>
+      <td>
+        <div class="tbl-actions">
+          <button class="btn-icon" title="Editar" onclick="openOTModal(${o.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          ${o.estado!=='Cerrada'?`<button class="btn-icon" title="Cerrar OT" onclick="cerrarOT(${o.id})" style="color:var(--green)">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>`:''}
+          <button class="btn-icon" title="Eliminar" onclick="deleteOT(${o.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--stone-300);padding:30px">Sin órdenes de trabajo</td></tr>';
+
+  let pag = `<span class="page-info">${total} OTs</span>`;
+  for(let i=1;i<=pages;i++) pag+=`<button class="page-btn ${i===otPage?'active':''}" onclick="otPage=${i};renderOrdenes()">${i}</button>`;
+  document.getElementById('ot-pagination').innerHTML = pag;
+  document.getElementById('nb-ot').textContent = ordenes.filter(o=>o.estado==='Abierta'||o.estado==='En progreso').length;
+}
+
+function openOTModal(id=null) {
+  const o = id ? ordenes.find(x=>x.id==id) : null;
+  document.getElementById('m-ot-title').textContent = o ? 'Editar OT' : 'Nueva Orden de Trabajo';
+  document.getElementById('f-ot-id').value = o?.id||'';
+  buildEquipSelect('f-ot-equip', o?.equip_id);
+  document.getElementById('f-ot-tipo').value = o?.tipo||'';
+  document.getElementById('f-ot-prioridad').value = o?.prio||'Normal';
+  document.getElementById('f-ot-estado').value = o?.estado||'Abierta';
+  document.getElementById('f-ot-desc').value = o?.desc||'';
+  document.getElementById('f-ot-tec').value = o?.tec||'';
+  document.getElementById('f-ot-fecha').value = o?.fecha||today;
+  document.getElementById('f-ot-costo').value = o?.costo_est||0;
+  document.getElementById('f-ot-horas').value = o?.horas_est||0;
+  openModal('m-ot');
+}
+function saveOT() {
+  const equip_id = +document.getElementById('f-ot-equip').value;
+  const tipo = document.getElementById('f-ot-tipo').value;
+  const desc = document.getElementById('f-ot-desc').value.trim();
+  if(!equip_id||!tipo||!desc) return toast('Complete los campos obligatorios','error');
+  const id = document.getElementById('f-ot-id').value;
+  const obj = {
+    equip_id, tipo, desc,
+    prio: document.getElementById('f-ot-prioridad').value,
+    estado: document.getElementById('f-ot-estado').value,
+    tec: document.getElementById('f-ot-tec').value,
+    fecha: document.getElementById('f-ot-fecha').value||today,
+    costo_est: +document.getElementById('f-ot-costo').value||0,
+    horas_est: +document.getElementById('f-ot-horas').value||0,
+  };
+  if(id) { Object.assign(ordenes.find(o=>o.id==id), obj); toast('OT actualizada'); }
+  else {
+    const n = ordenes.length+1;
+    const year = new Date().getFullYear();
+    ordenes.push({id:uid(), num:`OT-${year}-${String(n).padStart(3,'0')}`, ...obj});
+    toast('OT creada');
+  }
+  closeModal('m-ot'); renderOrdenes();
+}
+function cerrarOT(id) {
+  confirmDelete('¿Marcar esta OT como Cerrada?', ()=>{
+    const o = ordenes.find(x=>x.id==id);
+    o.estado='Cerrada';
+    toast('OT cerrada'); renderOrdenes();
+  });
+  document.getElementById('confirm-btn').textContent='Cerrar OT';
+  document.getElementById('confirm-btn').className='btn btn-primary';
+}
+function deleteOT(id) {
+  const o = ordenes.find(x=>x.id==id);
+  confirmDelete(`¿Eliminar OT "${o.num}"?`, ()=>{ ordenes=ordenes.filter(x=>x.id!==id); toast('OT eliminada'); renderOrdenes(); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: MANTENIMIENTO PM
+═══════════════════════════════════════════════════════ */
+function renderMantenimiento() {
+  const q = (document.getElementById('pm-search')||{}).value?.toLowerCase()||'';
+  const fil = (document.getElementById('pm-filter')||{}).value||'';
+  let rows = planes_pm.filter(p=>{
+    const est = p.pct>=100?'Vencido':p.pct>=80?'Próximo':'Al día';
+    return (!q || p.nom.toLowerCase().includes(q) || getEquipNom(p.equip_id).toLowerCase().includes(q)) &&
+           (!fil || est===fil);
+  });
+
+  document.getElementById('pm-tbody').innerHTML = rows.map(p=>{
+    const est = p.pct>=100?'Vencido':p.pct>=80?'Próximo':'Al día';
+    const barColor = p.pct>=100?'var(--red)':p.pct>=80?'var(--amber)':'var(--green)';
+    return `<tr>
+      <td>
+        <div style="font-weight:600">${p.nom}</div>
+        <div style="font-size:11px;color:var(--stone-400)">${p.tareas.split('\n').length} tareas</div>
+      </td>
+      <td>
+        <div style="font-size:12px;font-weight:600">${getEquipCod(p.equip_id)}</div>
+        <div style="font-size:11px;color:var(--stone-400)">${getEquipNom(p.equip_id).slice(0,24)}</div>
+      </td>
+      <td><span class="badge badge-blue">${p.tipo}</span></td>
+      <td style="font-family:var(--font-condensed);font-weight:700">${p.intervalo} ${p.tipo==='Calendario'?'días':'h'}</td>
+      <td style="font-size:12px;color:var(--stone-500)">${fDate(p.ultimo)}</td>
+      <td style="font-size:12px;font-family:var(--font-condensed);font-weight:700;color:${barColor}">${fDate(p.proximo)}</td>
+      <td style="min-width:100px">
+        <div class="pbar"><div class="pbar-fill" style="width:${Math.min(p.pct,100)}%;background:${barColor}"></div></div>
+        <div style="font-size:10px;color:var(--stone-400);margin-top:2px">${p.pct}%</div>
+      </td>
+      <td>${pmBadge(p.pct)}</td>
+      <td>
+        <div class="tbl-actions">
+          <button class="btn btn-sm btn-ghost" onclick="ejecutarPM(${p.id})">Ejecutar</button>
+          <button class="btn-icon" onclick="openPMModal(${p.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" onclick="deletePM(${p.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--stone-300);padding:30px">Sin planes PM</td></tr>';
+}
+
+function openPMModal(id=null) {
+  const p = id ? planes_pm.find(x=>x.id==id) : null;
+  document.getElementById('m-pm-title').textContent = p ? 'Editar Plan PM' : 'Nuevo Plan PM';
+  document.getElementById('f-pm-id').value = p?.id||'';
+  document.getElementById('f-pm-nom').value = p?.nom||'';
+  buildEquipSelect('f-pm-equip', p?.equip_id);
+  document.getElementById('f-pm-tipo').value = p?.tipo||'Horómetro';
+  document.getElementById('f-pm-intervalo').value = p?.intervalo||250;
+  document.getElementById('f-pm-ultimo').value = p?.ultimo||today;
+  document.getElementById('f-pm-proximo').value = p?.proximo||addDays(today,30);
+  document.getElementById('f-pm-tareas').value = p?.tareas||'';
+  openModal('m-pm');
+}
+function savePM() {
+  const nom = document.getElementById('f-pm-nom').value.trim();
+  const equip_id = +document.getElementById('f-pm-equip').value;
+  if(!nom||!equip_id) return toast('Complete los campos obligatorios','error');
+  const id = document.getElementById('f-pm-id').value;
+  const proximo = document.getElementById('f-pm-proximo').value;
+  const ultimo = document.getElementById('f-pm-ultimo').value;
+  const dt1 = new Date(ultimo), dt2 = new Date(proximo), dtN = new Date();
+  const pct = Math.round((dtN-dt1)/(dt2-dt1)*100);
+  const obj = { nom, equip_id,
+    tipo: document.getElementById('f-pm-tipo').value,
+    intervalo: +document.getElementById('f-pm-intervalo').value||250,
+    ultimo, proximo, pct: Math.max(0,pct),
+    tareas: document.getElementById('f-pm-tareas').value
+  };
+  if(id) { Object.assign(planes_pm.find(p=>p.id==id), obj); toast('Plan PM actualizado'); }
+  else { planes_pm.push({id:uid(),...obj}); toast('Plan PM creado'); }
+  closeModal('m-pm'); renderMantenimiento();
+}
+function ejecutarPM(id) {
+  const p = planes_pm.find(x=>x.id==id);
+  p.ultimo = today;
+  p.proximo = addDays(today, p.intervalo);
+  p.pct = 0;
+  toast(`PM "${p.nom}" ejecutado. Próximo: ${fDate(p.proximo)}`);
+  renderMantenimiento();
+}
+function deletePM(id) {
+  const p = planes_pm.find(x=>x.id==id);
+  confirmDelete(`¿Eliminar plan "${p.nom}"?`, ()=>{ planes_pm=planes_pm.filter(x=>x.id!==id); toast('Plan eliminado'); renderMantenimiento(); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: PROYECTOS
+═══════════════════════════════════════════════════════ */
+function renderProyectos() {
+  const q = (document.getElementById('proy-search')||{}).value?.toLowerCase()||'';
+  const fil = (document.getElementById('proy-filter')||{}).value||'';
+  const rows = proyectos.filter(p=>
+    (!q || p.nombre.toLowerCase().includes(q) || p.cliente.toLowerCase().includes(p)||p.loc.toLowerCase().includes(q)) &&
+    (!fil || p.estado===fil)
+  );
+  const stateColor = {Activo:'var(--green)',Planificado:'var(--blue)',Completado:'var(--stone-400)',Pausado:'var(--amber)'};
+  const stateBadge = {Activo:'badge-green',Planificado:'badge-blue',Completado:'badge-gray',Pausado:'badge-amber'};
+
+  document.getElementById('proy-cards').innerHTML = rows.map(p=>{
+    const eq = equipos.filter(e=>e.proy_id===p.id).length;
+    const ot = ordenes.filter(o=>equipos.find(e=>e.id===o.equip_id&&e.proy_id===p.id)).length;
+    const gasto = costos.filter(c=>c.equip_id&&equipos.find(e=>e.id===c.equip_id&&e.proy_id===p.id)).reduce((a,c)=>a+c.monto,0);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div style="font-family:var(--font-condensed);font-weight:800;font-size:14px;color:var(--stone-900);flex:1;padding-right:8px">${p.nombre}</div>
+        <span class="badge ${stateBadge[p.estado]}">${p.estado}</span>
+      </div>
+      <div style="font-size:11px;color:var(--stone-400);margin-bottom:12px">${p.cliente} · ${p.loc}</div>
+      <div style="font-size:12px;color:var(--stone-500);margin-bottom:10px;line-height:1.4">${(p.desc||'').slice(0,80)}${p.desc?.length>80?'…':''}</div>
+      <div class="pbar" style="margin-bottom:6px"><div class="pbar-fill" style="width:${p.pct}%;background:${stateColor[p.estado]}"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--stone-400);margin-bottom:12px">
+        <span>${p.pct}% avance</span>
+        <span>${fDate(p.ini)} → ${fDate(p.fin)}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+        ${[['Equipos',eq],['OTs',ot],['Gasto',fCOP(gasto).replace('COP ','$')]].map(([l,v])=>`
+          <div style="text-align:center;padding:6px;background:var(--stone-50);border:1px solid var(--border)">
+            <div style="font-family:var(--font-condensed);font-weight:800;font-size:14px">${v}</div>
+            <div style="font-size:10px;color:var(--stone-400);text-transform:uppercase;font-family:var(--font-condensed)">${l}</div>
+          </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="openProyModal(${p.id})" style="flex:1">Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProyecto(${p.id})">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">📁</div><p>Sin proyectos</p></div>';
+}
+
+function openProyModal(id=null) {
+  const p = id ? proyectos.find(x=>x.id==id) : null;
+  document.getElementById('m-proy-title').textContent = p ? 'Editar Proyecto' : 'Nuevo Proyecto';
+  document.getElementById('f-proy-id').value = p?.id||'';
+  document.getElementById('f-proy-nom').value = p?.nombre||'';
+  document.getElementById('f-proy-cliente').value = p?.cliente||'';
+  document.getElementById('f-proy-loc').value = p?.loc||'';
+  document.getElementById('f-proy-ini').value = p?.ini||today;
+  document.getElementById('f-proy-fin').value = p?.fin||addDays(today,180);
+  document.getElementById('f-proy-pres').value = p?.pres||0;
+  document.getElementById('f-proy-estado').value = p?.estado||'Activo';
+  document.getElementById('f-proy-desc').value = p?.desc||'';
+  openModal('m-proy');
+}
+function saveProyecto() {
+  const nombre = document.getElementById('f-proy-nom').value.trim();
+  if(!nombre) return toast('El nombre del proyecto es obligatorio','error');
+  const id = document.getElementById('f-proy-id').value;
+  const obj = {
+    nombre, cliente: document.getElementById('f-proy-cliente').value,
+    loc: document.getElementById('f-proy-loc').value,
+    ini: document.getElementById('f-proy-ini').value,
+    fin: document.getElementById('f-proy-fin').value,
+    pres: +document.getElementById('f-proy-pres').value||0,
+    estado: document.getElementById('f-proy-estado').value,
+    desc: document.getElementById('f-proy-desc').value,
+    pct: id ? proyectos.find(p=>p.id==id)?.pct||0 : 0
+  };
+  if(id) { Object.assign(proyectos.find(p=>p.id==id), obj); toast('Proyecto actualizado'); }
+  else { proyectos.push({id:uid(),...obj}); toast('Proyecto creado'); }
+  closeModal('m-proy'); renderProyectos();
+}
+function deleteProyecto(id) {
+  const p = proyectos.find(x=>x.id==id);
+  confirmDelete(`¿Eliminar proyecto "${p.nombre}"?`, ()=>{ proyectos=proyectos.filter(x=>x.id!==id); toast('Proyecto eliminado'); renderProyectos(); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: REPUESTOS
+═══════════════════════════════════════════════════════ */
+function renderRepuestos() {
+  const q = (document.getElementById('rep-search')||{}).value?.toLowerCase()||'';
+  const cat = (document.getElementById('rep-filter')||{}).value||'';
+  const stockF = (document.getElementById('rep-filter-stock')||{}).value||'';
+  let rows = repuestos.filter(r=>{
+    const st = r.stock===0?'Sin stock':r.stock<=r.min?'Stock bajo':'Stock normal';
+    return (!q || r.cod.toLowerCase().includes(q) || r.nom.toLowerCase().includes(q)) &&
+           (!cat || r.cat===cat) && (!stockF || st===stockF);
+  });
+
+  // KPIs
+  const totalVal = repuestos.reduce((a,r)=>a+r.stock*r.precio,0);
+  const bajos = repuestos.filter(r=>r.stock>0&&r.stock<=r.min).length;
+  const sinStock = repuestos.filter(r=>r.stock===0).length;
+  document.getElementById('rep-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Total Repuestos</div><div class="kpi-value">${repuestos.length}</div><div class="kpi-sub">referencias activas</div></div>
+    <div class="kpi-card"><div class="kpi-label">Valor Inventario</div><div class="kpi-value" style="font-size:18px">${fCOP(totalVal)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Stock Bajo</div><div class="kpi-value" style="color:var(--amber)">${bajos}</div><div class="kpi-sub">bajo mínimo</div></div>
+    <div class="kpi-card"><div class="kpi-label">Sin Stock</div><div class="kpi-value" style="color:var(--red)">${sinStock}</div><div class="kpi-sub">agotados</div></div>`;
+
+  document.getElementById('rep-tbody').innerHTML = rows.map(r=>{
+    const stColor = r.stock===0?'var(--red)':r.stock<=r.min?'var(--amber)':'var(--green)';
+    const stBadge = r.stock===0?'badge-red':r.stock<=r.min?'badge-amber':'badge-green';
+    const stTxt = r.stock===0?'Sin stock':r.stock<=r.min?'Stock bajo':'Normal';
+    return `<tr>
+      <td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${r.cod}</td>
+      <td>
+        <div style="font-weight:600">${r.nom}</div>
+        <div style="font-size:11px;color:var(--stone-400)">${r.compat}</div>
+      </td>
+      <td><span class="badge badge-blue">${r.cat}</span></td>
+      <td style="font-family:var(--font-condensed);font-weight:900;font-size:15px;color:${stColor}">${r.stock}</td>
+      <td style="font-family:var(--font-condensed);font-weight:700;color:var(--stone-400)">${r.min}</td>
+      <td style="font-family:var(--font-condensed);font-weight:700">${fCOP(r.precio)}</td>
+      <td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${fCOP(r.stock*r.precio)}</td>
+      <td><span class="badge ${stBadge}">${stTxt}</span></td>
+      <td>
+        <div class="tbl-actions">
+          <button class="btn-icon" title="Editar" onclick="openRepModal(${r.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Eliminar" onclick="deleteRepuesto(${r.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--stone-300);padding:30px">Sin repuestos</td></tr>';
+}
+
+function openRepModal(id=null) {
+  const r = id ? repuestos.find(x=>x.id==id) : null;
+  document.getElementById('m-rep-title').textContent = r ? 'Editar Repuesto' : 'Nuevo Repuesto';
+  document.getElementById('f-rep-id').value = r?.id||'';
+  document.getElementById('f-rep-cod').value = r?.cod||'';
+  document.getElementById('f-rep-nom').value = r?.nom||'';
+  document.getElementById('f-rep-cat').value = r?.cat||'Filtros';
+  document.getElementById('f-rep-prov').value = r?.prov||'';
+  document.getElementById('f-rep-stock').value = r?.stock??0;
+  document.getElementById('f-rep-min').value = r?.min??5;
+  document.getElementById('f-rep-precio').value = r?.precio??0;
+  document.getElementById('f-rep-compat').value = r?.compat||'';
+  openModal('m-rep');
+}
+function saveRepuesto() {
+  const cod = document.getElementById('f-rep-cod').value.trim();
+  const nom = document.getElementById('f-rep-nom').value.trim();
+  if(!cod||!nom) return toast('Código y nombre son obligatorios','error');
+  const id = document.getElementById('f-rep-id').value;
+  const obj = { cod, nom,
+    cat: document.getElementById('f-rep-cat').value,
+    prov: document.getElementById('f-rep-prov').value,
+    stock: +document.getElementById('f-rep-stock').value||0,
+    min: +document.getElementById('f-rep-min').value||5,
+    precio: +document.getElementById('f-rep-precio').value||0,
+    compat: document.getElementById('f-rep-compat').value
+  };
+  if(id) { Object.assign(repuestos.find(r=>r.id==id), obj); toast('Repuesto actualizado'); }
+  else { repuestos.push({id:uid(),...obj}); toast('Repuesto creado'); }
+  closeModal('m-rep'); renderRepuestos();
+}
+function deleteRepuesto(id) {
+  const r = repuestos.find(x=>x.id==id);
+  confirmDelete(`¿Eliminar repuesto "${r.nom}"?`, ()=>{ repuestos=repuestos.filter(x=>x.id!==id); toast('Repuesto eliminado'); renderRepuestos(); });
+}
+function openRepAjuste() {
+  const s = document.getElementById('f-ajuste-rep');
+  s.innerHTML = repuestos.map(r=>`<option value="${r.id}">${r.cod} · ${r.nom} (stock: ${r.stock})</option>`).join('');
+  document.getElementById('f-ajuste-cant').value=1;
+  document.getElementById('f-ajuste-mot').value='';
+  openModal('m-rep-ajuste');
+}
+function saveAjuste() {
+  const rid = +document.getElementById('f-ajuste-rep').value;
+  const tipo = document.getElementById('f-ajuste-tipo').value;
+  const cant = +document.getElementById('f-ajuste-cant').value||0;
+  if(!cant) return toast('Ingrese una cantidad válida','error');
+  const r = repuestos.find(x=>x.id==rid);
+  if(tipo==='Entrada') r.stock+=cant;
+  else if(tipo==='Salida') { if(r.stock<cant) return toast('Stock insuficiente','error'); r.stock-=cant; }
+  else r.stock = cant;
+  toast(`Stock de "${r.nom}" actualizado a ${r.stock} unidades`);
+  closeModal('m-rep-ajuste'); renderRepuestos();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: FINANZAS
+═══════════════════════════════════════════════════════ */
+function renderFinanzas() {
+  const totalCosto = costos.reduce((a,c)=>a+c.monto,0);
+  const maObra = costos.filter(c=>c.tipo==='Mano de obra').reduce((a,c)=>a+c.monto,0);
+  const materiales = costos.filter(c=>c.tipo==='Repuesto').reduce((a,c)=>a+c.monto,0);
+  const combustible = costos.filter(c=>c.tipo==='Combust'||c.tipo==='Combustible').reduce((a,c)=>a+c.monto,0);
+  const externo = costos.filter(c=>c.tipo==='Externo').reduce((a,c)=>a+c.monto,0);
+
+  document.getElementById('fin-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Costo Total Acumulado</div><div class="kpi-value" style="font-size:18px">${fCOP(totalCosto)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Mano de Obra</div><div class="kpi-value" style="font-size:18px;color:var(--blue)">${fCOP(maObra)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Materiales</div><div class="kpi-value" style="font-size:18px;color:var(--amber)">${fCOP(materiales)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Combustible</div><div class="kpi-value" style="font-size:18px;color:var(--orange)">${fCOP(combustible)}</div></div>`;
+
+  // Chart: simulate 6 months
+  const meses = ['Oct','Nov','Dic','Ene','Feb','Mar'];
+  const vals = [1800000,2400000,3100000,2950000,3200000,totalCosto];
+  barChart('fin-chart', meses.map((l,i)=>({l,v:vals[i],fmt:'$'+Math.round(vals[i]/1000000*10)/10+'M'})), 'var(--amber)', 100);
+
+  // Donut-style breakdown
+  const cats = [
+    {l:'Mano de obra',v:maObra,c:'var(--blue)'},
+    {l:'Repuestos',v:materiales,c:'var(--amber)'},
+    {l:'Combustible',v:combustible,c:'var(--orange)'},
+    {l:'Externo',v:externo,c:'var(--purple)'},
+  ].filter(x=>x.v>0);
+  document.getElementById('fin-donut').innerHTML = cats.map(c=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--stone-100)">
+      <span class="sdot" style="background:${c.c}"></span>
+      <span style="flex:1;font-size:12px">${c.l}</span>
+      <div style="flex:2;margin:0 10px"><div class="pbar"><div class="pbar-fill" style="width:${totalCosto?Math.round(c.v/totalCosto*100):0}%;background:${c.c}"></div></div></div>
+      <span style="font-family:var(--font-condensed);font-weight:700;font-size:12px">${fCOP(c.v)}</span>
+    </div>`).join('');
+
+  // Table
+  const fil = (document.getElementById('fin-filter-tipo')||{}).value||'';
+  const rows = costos.filter(c=>!fil||c.tipo===fil).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  document.getElementById('fin-tbody').innerHTML = rows.map(c=>`
+    <tr>
+      <td style="font-size:12px">${fDate(c.fecha)}</td>
+      <td style="font-family:var(--font-condensed);font-weight:700;font-size:11px">${c.ref}</td>
+      <td style="font-size:12px">${c.equip_id?getEquipCod(c.equip_id):'General'}</td>
+      <td><span class="badge badge-blue">${c.tipo}</span></td>
+      <td style="font-size:12px;color:var(--stone-600)">${c.desc}</td>
+      <td style="font-family:var(--font-condensed);font-weight:700">${fCOP(c.monto)}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--stone-300);padding:20px">Sin registros</td></tr>';
+}
+
+function openCostoModal() {
+  document.getElementById('f-costo-fecha').value = today;
+  document.getElementById('f-costo-tipo').value = 'Mano de obra';
+  document.getElementById('f-costo-desc').value = '';
+  document.getElementById('f-costo-monto').value = '';
+  document.getElementById('f-costo-ot').value = '';
+  buildEquipSelect('f-costo-equip');
+  openModal('m-costo');
+}
+function saveCosto() {
+  const monto = +document.getElementById('f-costo-monto').value;
+  if(!monto) return toast('Ingrese un monto válido','error');
+  costos.push({id:uid(),
+    fecha: document.getElementById('f-costo-fecha').value||today,
+    ref: document.getElementById('f-costo-ot').value||'General',
+    equip_id: +document.getElementById('f-costo-equip').value||null,
+    tipo: document.getElementById('f-costo-tipo').value,
+    desc: document.getElementById('f-costo-desc').value,
+    monto
+  });
+  toast('Costo registrado'); closeModal('m-costo'); renderFinanzas();
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: DOCUMENTOS
+═══════════════════════════════════════════════════════ */
+function renderDocumentos() {
+  const q = (document.getElementById('doc-search')||{}).value?.toLowerCase()||'';
+  const tipo = (document.getElementById('doc-filter-tipo')||{}).value||'';
+  const est = (document.getElementById('doc-filter-est')||{}).value||'';
+  let rows = documentos.filter(d=>{
+    const de = docEstado(d.venc);
+    return (!q || d.nom.toLowerCase().includes(q) || (d.tipo||'').toLowerCase().includes(q)) &&
+           (!tipo || d.tipo===tipo) && (!est || de===est);
+  });
+
+  document.getElementById('doc-tbody').innerHTML = rows.map(d=>`
+    <tr>
+      <td>
+        <div style="font-weight:600">${d.nom}</div>
+        <div style="font-size:11px;color:var(--stone-400)">${d.arch}</div>
+      </td>
+      <td><span class="badge badge-blue">${d.tipo}</span></td>
+      <td style="font-size:12px">${d.equip_id?getEquipCod(d.equip_id):'General'}</td>
+      <td style="font-size:12px;color:var(--stone-400)">${fDate(d.emi)}</td>
+      <td style="font-size:12px;font-family:var(--font-condensed);font-weight:700">${d.venc?fDate(d.venc):'—'}</td>
+      <td>${docBadge(d.venc)}</td>
+      <td>
+        <div class="tbl-actions">
+          <button class="btn-icon" title="Descargar" onclick="toast('Descargando ${d.arch}…','info')">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button class="btn-icon" title="Editar" onclick="openDocModal(${d.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Eliminar" onclick="deleteDoc(${d.id})">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--stone-300);padding:30px">Sin documentos</td></tr>';
+}
+
+function openDocModal(id=null) {
+  const d = id ? documentos.find(x=>x.id==id) : null;
+  document.getElementById('m-doc-title').textContent = d ? 'Editar Documento' : 'Subir Documento';
+  document.getElementById('f-doc-id').value = d?.id||'';
+  document.getElementById('f-doc-nom').value = d?.nom||'';
+  document.getElementById('f-doc-tipo').value = d?.tipo||'SOAT';
+  document.getElementById('f-doc-emi').value = d?.emi||today;
+  document.getElementById('f-doc-venc').value = d?.venc||'';
+  document.getElementById('f-doc-archivo').value = d?.arch||'';
+  buildEquipSelect('f-doc-equip', d?.equip_id);
+  openModal('m-doc');
+}
+function saveDoc() {
+  const nom = document.getElementById('f-doc-nom').value.trim();
+  if(!nom) return toast('El nombre es obligatorio','error');
+  const id = document.getElementById('f-doc-id').value;
+  const obj = { nom,
+    tipo: document.getElementById('f-doc-tipo').value,
+    equip_id: +document.getElementById('f-doc-equip').value||null,
+    emi: document.getElementById('f-doc-emi').value||today,
+    venc: document.getElementById('f-doc-venc').value||null,
+    arch: document.getElementById('f-doc-archivo').value||nom.toLowerCase().replace(/ /g,'_')+'.pdf'
+  };
+  if(id) { Object.assign(documentos.find(d=>d.id==id), obj); toast('Documento actualizado'); }
+  else { documentos.push({id:uid(),...obj}); toast('Documento guardado'); }
+  closeModal('m-doc'); renderDocumentos();
+}
+function deleteDoc(id) {
+  const d = documentos.find(x=>x.id==id);
+  confirmDelete(`¿Eliminar "${d.nom}"?`, ()=>{ documentos=documentos.filter(x=>x.id!==id); toast('Documento eliminado'); renderDocumentos(); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: TELEMETRÍA
+═══════════════════════════════════════════════════════ */
+let teleInterval = null;
+const telePositions = [
+  {x:'20%',y:'30%'},{x:'45%',y:'25%'},{x:'65%',y:'50%'},
+  {x:'30%',y:'60%'},{x:'75%',y:'35%'},{x:'55%',y:'70%'}
+];
+const teleData = equipos.map((e,i)=>({
+  id:e.id, lat:2.9+(i*0.12), lng:-75.3+(i*0.08),
+  vel:e.estado==='Operativo'?Math.floor(Math.random()*35+5):0,
+  rpm:e.estado==='Operativo'?Math.floor(Math.random()*800+1200):0,
+  temp:e.estado==='Operativo'?Math.floor(Math.random()*20+75):20,
+  pos:telePositions[i]||{x:'50%',y:'50%'}
+}));
+
+function renderTelemetria() {
+  const ops = equipos.filter(e=>e.estado==='Operativo').length;
+  const avgHor = Math.round(equipos.reduce((a,e)=>a+e.hor,0)/equipos.length);
+  document.getElementById('tele-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Equipos Online</div><div class="kpi-value" style="color:var(--green)">${ops}</div><div class="kpi-sub">de ${equipos.length} total</div></div>
+    <div class="kpi-card"><div class="kpi-label">En movimiento</div><div class="kpi-value" style="color:var(--amber)">${Math.max(0,ops-1)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Horómetro Prom.</div><div class="kpi-value" style="font-size:20px">${avgHor.toLocaleString('es-CO')}</div><div class="kpi-sub">horas</div></div>
+    <div class="kpi-card"><div class="kpi-label">Alertas GPS</div><div class="kpi-value" style="color:var(--red)">1</div><div class="kpi-sub">geocerca activa</div></div>`;
+
+  // Map pins
+  document.getElementById('tele-map-pins').innerHTML = teleData.map(td=>{
+    const e = equipos.find(x=>x.id===td.id);
+    const col = e.estado==='Operativo'?'#22C55E':e.estado==='En mantenimiento'?'#F59E0B':'#EF4444';
+    return `<div class="map-pin" style="left:${td.pos.x};top:${td.pos.y}" id="tpin-${e.id}">
+      <svg width="24" height="30" viewBox="0 0 24 30" fill="${col}" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 0C5.373 0 0 5.373 0 12c0 9 12 18 12 18s12-9 12-18c0-6.627-5.373-12-12-12z" fill="${col}" stroke="white" stroke-width="1.5"/>
+        <circle cx="12" cy="12" r="4" fill="white"/>
+      </svg>
+      <div class="map-tooltip">${e.cod}: ${e.nom.slice(0,20)} · ${td.vel} km/h</div>
+    </div>`;
+  }).join('');
+
+  // Equipment list
+  document.getElementById('tele-list').innerHTML = teleData.map(td=>{
+    const e = equipos.find(x=>x.id===td.id);
+    const col = e.estado==='Operativo'?'var(--green)':e.estado==='En mantenimiento'?'var(--amber)':'var(--red)';
+    return `<div class="card" style="padding:12px" id="tcard-${e.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div>
+          <span style="font-family:var(--font-condensed);font-weight:700;font-size:12px">${e.cod}</span>
+          <span style="font-size:12px;color:var(--stone-500);margin-left:6px">${e.nom.slice(0,24)}</span>
+        </div>
+        <span class="sdot" style="background:${col}"></span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11px">
+        <div><div style="color:var(--stone-400);text-transform:uppercase;font-family:var(--font-condensed);font-size:9px;letter-spacing:.5px">Velocidad</div><div style="font-weight:700">${td.vel} km/h</div></div>
+        <div><div style="color:var(--stone-400);text-transform:uppercase;font-family:var(--font-condensed);font-size:9px;letter-spacing:.5px">RPM</div><div style="font-weight:700">${td.rpm}</div></div>
+        <div><div style="color:var(--stone-400);text-transform:uppercase;font-family:var(--font-condensed);font-size:9px;letter-spacing:.5px">Temp. Motor</div><div style="font-weight:700;color:${td.temp>90?'var(--red)':'inherit'}">${td.temp}°C</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Simulate live updates
+  if(teleInterval) clearInterval(teleInterval);
+  teleInterval = setInterval(()=>{
+    teleData.forEach(td=>{
+      const e = equipos.find(x=>x.id===td.id);
+      if(e.estado==='Operativo') {
+        td.vel = Math.max(0, td.vel + (Math.random()-0.5)*8);
+        td.rpm = Math.max(800, td.rpm + (Math.random()-0.5)*100);
+        td.temp = Math.max(70, Math.min(95, td.temp + (Math.random()-0.48)));
+        const card = document.getElementById('tcard-'+e.id);
+        if(card) {
+          const divs = card.querySelectorAll('[style*="font-weight:700"]');
+          if(divs[0]) divs[0].textContent = Math.round(td.vel)+' km/h';
+          if(divs[1]) divs[1].textContent = Math.round(td.rpm);
+          if(divs[2]) { divs[2].textContent = Math.round(td.temp)+'°C'; divs[2].style.color=td.temp>90?'var(--red)':'inherit'; }
+        }
+      }
+    });
+  }, 2000);
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: ANALYTICS BI
+═══════════════════════════════════════════════════════ */
+function renderAnalytics() {
+  const ops = equipos.filter(e=>e.estado==='Operativo').length;
+  const disp = Math.round(ops/equipos.length*100);
+  const mttr = 8.4;
+  const mtbf = 312;
+  const totalCosto = costos.reduce((a,c)=>a+c.monto,0);
+  const otCerradas = ordenes.filter(o=>o.estado==='Cerrada').length;
+  const otTotal = ordenes.length;
+
+  document.getElementById('an-kpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Disponibilidad</div><div class="kpi-value" style="color:var(--green)">${disp}%</div><div class="kpi-sub">flota operativa</div></div>
+    <div class="kpi-card"><div class="kpi-label">MTTR</div><div class="kpi-value" style="color:var(--amber)">${mttr}h</div><div class="kpi-sub">tiempo medio reparación</div></div>
+    <div class="kpi-card"><div class="kpi-label">MTBF</div><div class="kpi-value">${mtbf}h</div><div class="kpi-sub">tiempo entre fallas</div></div>
+    <div class="kpi-card"><div class="kpi-label">Cumplimiento OT</div><div class="kpi-value" style="color:var(--blue)">${Math.round(otCerradas/otTotal*100)}%</div><div class="kpi-sub">${otCerradas}/${otTotal} cerradas</div></div>`;
+
+  // Availability per equipment
+  const dispData = equipos.slice(0,6).map(e=>({
+    l:e.cod.replace('EQ-',''), 
+    v:e.estado==='Operativo'?Math.floor(Math.random()*15+80):Math.floor(Math.random()*30+20),
+    fmt:''
+  }));
+  barChart('an-chart-disp', dispData, 'var(--green)', 100);
+
+  // Cost per month
+  const meses = ['Oct','Nov','Dic','Ene','Feb','Mar'];
+  const costVals = [1.8,2.4,3.1,2.95,3.2,totalCosto/1000000];
+  barChart('an-chart-costo', meses.map((l,i)=>({l,v:costVals[i],fmt:'$'+costVals[i].toFixed(1)+'M'})), 'var(--amber)', 100);
+
+  // OT types donut
+  const tipos = ['Correctivo','Preventivo','Predictivo','Emergencia'].map(t=>({
+    t, n:ordenes.filter(o=>o.tipo===t).length
+  }));
+  const colores = ['var(--red)','var(--green)','var(--blue)','var(--amber)'];
+  document.getElementById('an-chart-tipos').innerHTML = tipos.map((t,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--stone-100)">
+      <span class="sdot" style="background:${colores[i]}"></span>
+      <span style="flex:1;font-size:12px">${t.t}</span>
+      <div style="flex:2;margin:0 10px"><div class="pbar"><div class="pbar-fill" style="width:${ordenes.length?Math.round(t.n/ordenes.length*100):0}%;background:${colores[i]}"></div></div></div>
+      <span style="font-family:var(--font-condensed);font-weight:700;font-size:12px">${t.n}</span>
+    </div>`).join('');
+
+  // Cost ranking
+  const ranking = equipos.map(e=>({
+    e, total:costos.filter(c=>c.equip_id===e.id).reduce((a,c)=>a+c.monto,0)
+  })).sort((a,b)=>b.total-a.total).slice(0,5);
+  const maxRank = Math.max(...ranking.map(r=>r.total),1);
+  document.getElementById('an-ranking').innerHTML = ranking.map((r,i)=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--stone-100)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px">
+        <span style="font-weight:600">${r.e.cod} · ${r.e.nom.slice(0,20)}</span>
+        <span style="font-family:var(--font-condensed);font-weight:700">${fCOP(r.total)}</span>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:${Math.round(r.total/maxRank*100)}%;background:${i===0?'var(--red)':i===1?'var(--amber)':'var(--blue)'}"></div></div>
+    </div>`).join('') || '<div style="color:var(--stone-300);padding:20px;text-align:center">Sin datos de costos</div>';
+}
+
+/* ═══════════════════════════════════════════════════════
+   PAGE: REPORTES
+═══════════════════════════════════════════════════════ */
+const REP_TYPES = [
+  {id:'equipos',    icon:'M1 14h22v5H1zM4 19v2M20 19v2M1 14l2-5h18l2 5',   title:'Reporte de Equipos',      desc:'Estado, horómetros y disponibilidad de toda la flota.'},
+  {id:'ots',        icon:'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9z', title:'Órdenes de Trabajo', desc:'Historial y análisis de OTs por período.'},
+  {id:'mantenimiento',icon:'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',title:'Cumplimiento PM',desc:'Ejecución de planes de mantenimiento preventivo.'},
+  {id:'costos',     icon:'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', title:'Análisis de Costos', desc:'Desglose de costos por equipo, tipo y período.'},
+  {id:'inventario', icon:'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z', title:'Inventario Repuestos','desc':'Stock actual, movimientos y alertas de inventario.'},
+  {id:'documentos', icon:'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6',title:'Vencimiento Documentos',desc:'Estado y vencimientos de certificaciones y SOAT.'},
+];
+let repType = null;
+
+function renderReportes() {
+  document.getElementById('rep-types').innerHTML = REP_TYPES.map(r=>`
+    <div class="card" style="cursor:pointer;transition:border-color .15s;${repType===r.id?'border-color:var(--amber)':''}" onclick="selectRepType('${r.id}')">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:32px;height:32px;background:${repType===r.id?'var(--amber)':'var(--stone-900)'};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="16" height="16" fill="none" stroke="${repType===r.id?'var(--stone-900)':'var(--amber)'}" stroke-width="2" viewBox="0 0 24 24"><path d="${r.icon}"/></svg>
+        </div>
+        <div style="font-family:var(--font-condensed);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.5px">${r.title}</div>
+      </div>
+      <div style="font-size:12px;color:var(--stone-500)">${r.desc}</div>
+    </div>`).join('');
+
+  // Populate equip filter
+  const sel = document.getElementById('rep-equip');
+  sel.innerHTML = '<option value="">Todos los equipos</option>' + equipos.map(e=>`<option value="${e.id}">${e.cod} · ${e.nom}</option>`).join('');
+  document.getElementById('rep-fecha-ini').value = subDays(today,30);
+  document.getElementById('rep-fecha-fin').value = today;
+}
+
+function selectRepType(id) {
+  repType = id;
+  const t = REP_TYPES.find(r=>r.id===id);
+  document.getElementById('rep-config-title').textContent = `Configurar: ${t.title}`;
+  document.getElementById('rep-config').style.display='block';
+  document.getElementById('rep-preview').style.display='none';
+  renderReportes();
+}
+
+function generarReporte() {
+  if(!repType) return toast('Seleccione un tipo de reporte','error');
+  const t = REP_TYPES.find(r=>r.id===repType);
+  const fmt = document.getElementById('rep-formato').value;
+  const fi = document.getElementById('rep-fecha-ini').value;
+  const ff = document.getElementById('rep-fecha-fin').value;
+  const eqFil = +document.getElementById('rep-equip').value||null;
+
+  if(fmt.includes('PDF')) {
+    toast(`Generando PDF: ${t.title}… (simulado)`,'info');
+    return;
+  }
+
+  // Generate preview
+  let html = '';
+  if(repType==='equipos') {
+    const rows = eqFil ? equipos.filter(e=>e.id===eqFil) : equipos;
+    html = `<div style="font-family:var(--font-condensed);font-weight:700;font-size:10px;color:var(--stone-400);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Total: ${rows.length} equipos · Generado: ${fDate(today)}</div>
+    <table class="tbl"><thead><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Estado</th><th>Horómetro</th><th>Próx. PM</th></tr></thead>
+    <tbody>${rows.map(e=>`<tr><td style="font-family:var(--font-condensed);font-weight:700">${e.cod}</td><td>${e.nom}</td><td>${e.tipo}</td><td>${estadoEquipo(e.estado)}</td><td style="font-family:var(--font-condensed);font-weight:700">${e.hor.toLocaleString('es-CO')} h</td><td style="font-family:var(--font-condensed);font-weight:700;color:${(e.pm_next-e.hor)<=0?'var(--red)':'var(--stone-700)'}">${e.pm_next-e.hor<=0?'Vencido':(e.pm_next-e.hor)+' h'}</td></tr>`).join('')}</tbody></table>`;
+  } else if(repType==='ots') {
+    const rows = ordenes.filter(o=>o.fecha>=fi&&o.fecha<=ff&&(!eqFil||o.equip_id===eqFil));
+    html = `<div style="font-family:var(--font-condensed);font-size:10px;color:var(--stone-400);text-transform:uppercase;margin-bottom:12px">${rows.length} OTs · Período: ${fDate(fi)} → ${fDate(ff)}</div>
+    <table class="tbl"><thead><tr><th>N° OT</th><th>Equipo</th><th>Tipo</th><th>Prioridad</th><th>Estado</th><th>Costo Est.</th></tr></thead>
+    <tbody>${rows.map(o=>`<tr><td style="font-family:var(--font-condensed);font-weight:700">${o.num}</td><td>${getEquipCod(o.equip_id)}</td><td>${o.tipo}</td><td>${prioOT(o.prio)}</td><td>${estadoOT(o.estado)}</td><td style="font-family:var(--font-condensed);font-weight:700">${fCOP(o.costo_est)}</td></tr>`).join('')}</tbody></table>`;
+  } else if(repType==='costos') {
+    const rows = costos.filter(c=>c.fecha>=fi&&c.fecha<=ff&&(!eqFil||c.equip_id===eqFil));
+    const total = rows.reduce((a,c)=>a+c.monto,0);
+    html = `<div style="font-family:var(--font-condensed);font-size:10px;color:var(--stone-400);text-transform:uppercase;margin-bottom:12px">Total: ${fCOP(total)} · ${rows.length} registros</div>
+    <table class="tbl"><thead><tr><th>Fecha</th><th>Equipo</th><th>Tipo</th><th>Descripción</th><th>Monto</th></tr></thead>
+    <tbody>${rows.map(c=>`<tr><td style="font-size:12px">${fDate(c.fecha)}</td><td>${c.equip_id?getEquipCod(c.equip_id):'General'}</td><td>${c.tipo}</td><td style="font-size:12px">${c.desc}</td><td style="font-family:var(--font-condensed);font-weight:700">${fCOP(c.monto)}</td></tr>`).join('')}
+    <tr style="background:var(--amber-light)"><td colspan="4" style="font-weight:700;text-align:right;font-family:var(--font-condensed)">TOTAL</td><td style="font-family:var(--font-condensed);font-weight:900">${fCOP(total)}</td></tr></tbody></table>`;
+  } else if(repType==='documentos') {
+    const rows = eqFil ? documentos.filter(d=>d.equip_id===eqFil) : documentos;
+    html = `<table class="tbl"><thead><tr><th>Documento</th><th>Tipo</th><th>Equipo</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+    <tbody>${rows.map(d=>`<tr><td>${d.nom}</td><td>${d.tipo}</td><td>${d.equip_id?getEquipCod(d.equip_id):'General'}</td><td style="font-family:var(--font-condensed);font-weight:700">${d.venc?fDate(d.venc):'Sin venc.'}</td><td>${docBadge(d.venc)}</td></tr>`).join('')}</tbody></table>`;
+  } else if(repType==='inventario') {
+    const rows = repuestos;
+    html = `<table class="tbl"><thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Mín.</th><th>Valor</th><th>Estado</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td style="font-family:var(--font-condensed);font-weight:700">${r.cod}</td><td>${r.nom}</td><td>${r.cat}</td><td style="font-family:var(--font-condensed);font-weight:700">${r.stock}</td><td>${r.min}</td><td style="font-family:var(--font-condensed);font-weight:700">${fCOP(r.stock*r.precio)}</td><td><span class="badge ${r.stock===0?'badge-red':r.stock<=r.min?'badge-amber':'badge-green'}">${r.stock===0?'Sin stock':r.stock<=r.min?'Stock bajo':'Normal'}</span></td></tr>`).join('')}</tbody></table>`;
+  } else if(repType==='mantenimiento') {
+    const rows = planes_pm;
+    html = `<table class="tbl"><thead><tr><th>Plan</th><th>Equipo</th><th>Tipo</th><th>Último PM</th><th>Próximo PM</th><th>Estado</th></tr></thead>
+    <tbody>${rows.map(p=>`<tr><td>${p.nom}</td><td>${getEquipCod(p.equip_id)}</td><td>${p.tipo}</td><td>${fDate(p.ultimo)}</td><td style="font-family:var(--font-condensed);font-weight:700">${fDate(p.proximo)}</td><td>${pmBadge(p.pct)}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  document.getElementById('rep-preview-title').textContent = `Vista Previa: ${t.title}`;
+  document.getElementById('rep-preview-body').innerHTML = html;
+  document.getElementById('rep-preview').style.display='block';
+  document.getElementById('rep-preview').scrollIntoView({behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════ */
+renderDashboard();
+</script>
+</body>
+</html>
